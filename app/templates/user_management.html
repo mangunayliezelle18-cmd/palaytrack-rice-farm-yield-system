@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}User & Account Management{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">ADMINISTRATION</span>
+        <h1>User & Account Management</h1>
+        <p>Manage PalayTrack user roles and account access.</p>
+    </div>
+</div>
+
+<div class="settings-card user-management-card">
+    <h3>Create Account</h3>
+    <form method="post" action="{{ url_for('settings.user_management_add') }}" class="row g-3 mb-4 account-create-form">
+        <div class="col-md-3">
+            <label class="form-label" for="new_username">Username</label>
+            <input class="form-control" id="new_username" name="username" required maxlength="80">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="new_display_name">Display name</label>
+            <input class="form-control" id="new_display_name" name="display_name" maxlength="120">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label" for="new_password">Password</label>
+            <input class="form-control" id="new_password" name="password" type="password" minlength="8" required>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label" for="new_role">Role</label>
+            <select class="form-select" id="new_role" name="role" required>
+                <option value="administrator">Administrator</option>
+                <option value="staff">Staff</option>
+                <option value="farm_owner">Farm Owner</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label" for="new_farmer">Farmer profile</label>
+            <select class="form-select" id="new_farmer" name="farmer_id">
+                <option value="">Not linked</option>
+                {% for farmer in farmers %}
+                <option value="{{ farmer.id }}">{{ farmer.full_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-12">
+            <button class="btn btn-green" type="submit">Create account</button>
+        </div>
+    </form>
+
+    <form method="get" action="{{ url_for('settings.user_management') }}" class="mb-4 user-search-form">
+        <label class="form-label" for="user-search">Search username or display name</label>
+        <div class="user-search-controls">
+            <input class="form-control" id="user-search" name="q"
+                   value="{{ search }}" placeholder="Enter username">
+            <button class="btn btn-green" type="submit">Search</button>
+            <a class="btn btn-outline-secondary" href="{{ url_for('settings.user_management') }}">Clear</a>
+        </div>
+    </form>
+
+    <div class="table-responsive user-management-table">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Display Name</th>
+                    <th>Current Role</th>
+                    <th>Account Status</th>
+                    <th>Update Account</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for item in users %}
+                <tr>
+                    <td>
+                        <strong>{{ item.username }}</strong>
+                        {% if item.id == current_user.id %}
+                            <small class="d-block text-muted">Currently signed in</small>
+                        {% endif %}
+                    </td>
+                    <td>{{ item.display_name or item.effective_name }}</td>
+                    <td>{{ item.role|replace("_", " ")|title }}</td>
+                    <td>
+                        {% if item.is_active %}
+                            <span class="badge bg-success">Active</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if item.id == current_user.id %}
+                            <form method="post"
+                                  action="{{ url_for('settings.user_management_update', user_id=item.id) }}"
+                                  class="d-flex flex-wrap align-items-center gap-2">
+                                <input class="form-control form-control-sm" name="display_name"
+                                       maxlength="120" value="{{ item.display_name or '' }}"
+                                       aria-label="Display name" placeholder="Display name">
+                                <select class="form-select" name="role" aria-label="Account role">
+                                    <option value="administrator" selected>Administrator</option>
+                                </select>
+                                <label class="form-check d-flex align-items-center gap-2 mb-0">
+                                    <input class="form-check-input" type="checkbox" name="is_active" checked>
+                                    <span>Active</span>
+                                </label>
+                                <input class="form-control form-control-sm" name="password"
+                                       type="password" minlength="8" placeholder="New password (optional)">
+                                <button class="btn btn-green btn-sm" type="submit">Save</button>
+                            </form>
+                        {% else %}
+                        <form method="post"
+                              action="{{ url_for('settings.user_management_update', user_id=item.id) }}"
+                              class="d-flex flex-wrap align-items-center gap-2">
+                            <input class="form-control form-control-sm" name="display_name"
+                                   maxlength="120" value="{{ item.display_name or '' }}"
+                                   aria-label="Display name" placeholder="Display name">
+                            <select class="form-select" name="role" aria-label="Account role">
+                                <option value="administrator" {% if item.role == "administrator" %}selected{% endif %}>Administrator</option>
+                                <option value="staff" {% if item.role == "staff" %}selected{% endif %}>Staff</option>
+                                <option value="farm_owner" {% if item.role == "farm_owner" %}selected{% endif %}>Farm Owner</option>
+                            </select>
+                            <select class="form-select" name="farmer_id" aria-label="Farmer profile">
+                                <option value="">Not linked</option>
+                                {% for farmer in farmers %}
+                                <option value="{{ farmer.id }}" {% if item.farmer_id == farmer.id %}selected{% endif %}>{{ farmer.full_name }}</option>
+                                {% endfor %}
+                            </select>
+                            <label class="form-check d-flex align-items-center gap-2 mb-0">
+                                <input class="form-check-input" type="checkbox" name="is_active"
+                                       {% if item.is_active %}checked{% endif %}>
+                                <span>Active</span>
+                            </label>
+                            <input class="form-control form-control-sm" name="password"
+                                   type="password" minlength="8" placeholder="New password (optional)">
+                            <button class="btn btn-green btn-sm" type="submit">Save</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">
+                        No user accounts found.
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <small class="settings-help">
+        Your own account is protected. The system also prevents deactivation or demotion
+        of the last active Administrator.
+    </small>
+</div>
+{% endblock %}

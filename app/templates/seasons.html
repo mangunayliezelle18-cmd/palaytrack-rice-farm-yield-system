@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Seasons{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">PLANTING CALENDAR</span>
+        <h1>Cropping seasons</h1>
+        <p>Track wet and dry seasons across production years.</p>
+    </div>
+</div>
+
+<div class="row g-4 season-management-layout">
+    {% if current_user.role == "administrator" %}
+    <div class="col-xl-4">
+        <section class="form-card season-create-card">
+            <h3>＋ Add season</h3>
+            <form method="post" action="{{ url_for('seasons.season_add') }}">
+                <label class="form-label">Season name</label>
+                <input class="form-control mb-3" name="name" placeholder="e.g. Wet Season" required>
+                <label class="form-label">Year</label>
+                <input class="form-control mb-3" type="number" name="year" min="2000" max="2100" required>
+                <label class="form-label">Season type</label>
+                <select class="form-select mb-3" name="season_type">
+                    <option>Wet Season</option><option>Dry Season</option><option>Other</option>
+                </select>
+                <button class="btn btn-green w-100">Save season</button>
+            </form>
+        </section>
+    </div>
+    {% endif %}
+
+    <div class="{% if current_user.role == 'administrator' %}col-xl-8{% else %}col-12{% endif %}">
+        <div class="season-grid">
+            {% for s in seasons %}
+            <article class="season-card">
+                <div class="season-symbol" aria-hidden="true">
+                    {% if 'wet' in s.season_type|lower %}
+                    <svg viewBox="0 0 24 24"><path d="M7 17a4 4 0 0 1-.2-8A5.5 5.5 0 0 1 17.5 10 3.5 3.5 0 0 1 17 17H7Zm2 2-1 2m6-2-1 2m6-2-1 2"/></svg>
+                    {% else %}
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+                    {% endif %}
+                </div>
+                <div class="season-card-content">
+                    <span class="field-tag">{{ s.season_type }}</span>
+                    <h3><a href="{{ url_for('seasons.season_details',season_id=s.id) }}">{{ s.name }} {{ s.year }}</a></h3>
+                    <small>{{ s.records|length }} harvest record(s)</small>
+                </div>
+                <div class="season-card-actions">
+                    <a class="btn btn-sm btn-green" href="{{ url_for('seasons.season_details',season_id=s.id) }}">View details</a>
+                    {% if current_user.role == "administrator" %}
+                    <details>
+                        <summary class="btn btn-sm btn-outline-green">Edit</summary>
+                        <form method="post" action="{{ url_for('seasons.season_update',item_id=s.id) }}" class="season-edit-form">
+                            <label class="form-label">Season name</label>
+                            <input class="form-control form-control-sm mb-2" name="name" value="{{ s.name }}" required>
+                            <label class="form-label">Year</label>
+                            <input class="form-control form-control-sm mb-2" name="year" type="number" min="2000" max="2100" value="{{ s.year }}" required>
+                            <label class="form-label">Season type</label>
+                            <select class="form-select form-select-sm mb-2" name="season_type">
+                                <option {% if s.season_type == 'Wet Season' %}selected{% endif %}>Wet Season</option>
+                                <option {% if s.season_type == 'Dry Season' %}selected{% endif %}>Dry Season</option>
+                                <option {% if s.season_type == 'Other' %}selected{% endif %}>Other</option>
+                            </select>
+                            <button class="btn btn-sm btn-green" type="submit">Save</button>
+                        </form>
+                    </details>
+                    <form method="post" action="{{ url_for('seasons.season_delete',item_id=s.id) }}"
+                          onsubmit="return confirm('Delete this season and related records?')">
+                        <button class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </article>
+            {% else %}
+            <div class="empty panel">No seasons added yet.</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

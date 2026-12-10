@@ -1,0 +1,30 @@
+PalayTrack dashboard images
+
+All images are stored locally in this directory. The photo files are displayed
+with CSS cropping; the image files themselves are not modified.
+
+- dashboard-farmers-philippines.jpg: "Rice farmers at work in the Philippines"
+  by IRRI Images, via Wikimedia Commons.
+  License: Creative Commons Attribution 2.0 Generic (CC BY 2.0).
+  Source: https://commons.wikimedia.org/w/index.php?curid=12880626
+  License: https://creativecommons.org/licenses/by/2.0/
+- dashboard-input-costs.jpg: "Farm Ready Seedling Facility East West Seed
+  Philippines 31" by Judgefloro, via Wikimedia Commons.
+  License: CC0 1.0 Universal.
+  Source: https://commons.wikimedia.org/w/index.php?curid=76568398
+- dashboard-farm-area.webp: "Rice terrace field", indexed by Openverse as
+  CC0 1.0.
+  Source: https://www.rawpixel.com/image/6019348/photo-image-public-domain-green-nature
+  License: https://creativecommons.org/publicdomain/zero/1.0/
+- dashboard-rice-paddies.jpeg: Shubham Patil, WordPress Photo Directory.
+  License: CC0 1.0.
+  Source: https://wordpress.org/photos/photo/339686d3c4/
+- dashboard-healthy-rice.jpeg: MD ISMAIL, WordPress Photo Directory.
+  License: CC0 1.0.
+  Source: https://wordpress.org/photos/photo/293692fcd5/
+- dashboard-golden-rice.jpg: Faisal Ahammad, WordPress Photo Directory.
+  License: CC0 1.0.
+  Source: https://wordpress.org/photos/photo/57269f20f0/
+- dashboard-cropping-season.jpeg: Bigul Malayi, WordPress Photo Directory.
+  License: CC0 1.0.
+  Source: https://wordpress.org/photos/photo/57692465dd/

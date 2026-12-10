@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% block title %}Harvest Records{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">FROM PLANTING TO PALAY</span>
+        <h1>Harvest Records</h1>
+        <p>View, add, edit, and manage rice harvests and input costs.</p>
+    </div>
+</div>
+
+{% if current_user.role in ["administrator", "staff"] %}
+<div class="row g-4 mb-4 record-management-tools">
+    <div class="col-xl-7">
+        <div class="form-card record-import-card">
+            <h3>Import Harvest Records</h3>
+            <p>Upload an existing PalayTrack Export CSV. Existing records are not overwritten.</p>
+            <form method="post" enctype="multipart/form-data" action="{{ url_for('reports.csv_import') }}">
+                <label class="form-label" for="csv-file">CSV file</label>
+                <input class="form-control" id="csv-file" type="file" name="file" accept=".csv,text/csv" required>
+                <button class="btn btn-green mt-3" type="submit">Import CSV</button>
+            </form>
+        </div>
+    </div>
+    {% if farms and seasons %}
+    <div class="col-xl-5">
+        <div class="form-card record-create-card">
+            <h3>Add Harvest Record</h3>
+            <form method="post" action="{{ url_for('records.record_add') }}">
+                <label class="form-label" for="record-farm">Rice field</label>
+                <select class="form-select mb-3" id="record-farm" name="farm_id" required>
+                    {% for farm in farms %}<option value="{{ farm.id }}">{{ farm.name }} — {{ farm.farmer.full_name }}</option>{% endfor %}
+                </select>
+                <label class="form-label" for="record-season">Cropping season</label>
+                <select class="form-select mb-3" id="record-season" name="season_id" required>
+                    {% for season in seasons %}<option value="{{ season.id }}">{{ season.name }} {{ season.year }}</option>{% endfor %}
+                </select>
+                <label class="form-label" for="record-variety">Rice variety</label>
+                <input class="form-control mb-3" id="record-variety" name="rice_variety" required>
+                <label class="form-label" for="record-harvest">Harvest (kg)</label>
+                <input class="form-control mb-3" id="record-harvest" name="harvested_kg" type="number" min="0" step=".01" value="0" required>
+                <div class="row g-3">
+                    <div class="col-sm-6"><label class="form-label" for="record-planting">Planting date</label><input class="form-control" id="record-planting" name="planting_date" type="date"></div>
+                    <div class="col-sm-6"><label class="form-label" for="record-harvest-date">Harvest date</label><input class="form-control" id="record-harvest-date" name="harvest_date" type="date"></div>
+                </div>
+                <label class="form-label mt-3" for="record-notes">Notes</label>
+                <input class="form-control mb-3" id="record-notes" name="notes">
+                <button class="btn btn-green w-100" type="submit">Save harvest record</button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+<form method="get" class="record-filter form-card mb-4" aria-label="Search and filter harvest records">
+    <div class="record-filter-grid">
+        <div class="record-search-field">
+            <label class="form-label" for="record-search">Search harvest records</label>
+            <input class="form-control" id="record-search" name="q" type="search" value="{{ search }}" placeholder="Search harvest records..." aria-label="Search harvest records">
+        </div>
+        <div>
+            <label class="form-label" for="record-filter-farm">Rice field</label>
+            <select class="form-select" id="record-filter-farm" name="farm_id">
+                <option value="">All fields</option>
+                {% for farm in farms %}<option value="{{ farm.id }}" {% if selected_farm == farm.id|string %}selected{% endif %}>{{ farm.name }}</option>{% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="form-label" for="record-filter-season">Season</label>
+            <select class="form-select" id="record-filter-season" name="season_id">
+                <option value="">All seasons</option>
+                {% for season in seasons %}<option value="{{ season.id }}" {% if selected_season == season.id|string %}selected{% endif %}>{{ season.name }} {{ season.year }}</option>{% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="form-label" for="record-sort">Sort</label>
+            <select class="form-select" id="record-sort" name="sort">
+                <option value="newest" {% if sort == "newest" %}selected{% endif %}>Newest</option>
+                <option value="oldest" {% if sort == "oldest" %}selected{% endif %}>Oldest</option>
+                <option value="harvest_desc" {% if sort == "harvest_desc" %}selected{% endif %}>Largest harvest</option>
+            </select>
+        </div>
+        <div class="record-filter-actions">
+            <button class="btn btn-green btn-sm" type="submit">Apply filters</button>
+            <a class="btn btn-link btn-sm record-clear-link" href="{{ url_for('records.record_list', farm_id=selected_farm, season_id=selected_season, sort=sort) }}">Clear search</a>
+        </div>
+    </div>
+</form>
+
+<div class="d-flex justify-content-between align-items-center mb-3 record-results-heading">
+    <h2 class="h4 mb-0">Recorded harvests</h2>
+    <div class="record-results-actions">
+        <span class="record-result-count" aria-live="polite">
+            {% if pagination.total == 1 %}1 record{% else %}{{ pagination.total }} records{% endif %}
+        </span>
+        {% if current_user.role in ["administrator", "staff"] %}
+        <a class="btn btn-outline-green" href="{{ url_for('reports.csv_report') }}">Export CSV</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="table-card harvest-record-table table-responsive">
+    <table class="table align-middle mb-0">
+        <thead>
+            <tr>
+                <th>Rice field</th><th>Farmer</th><th>Season</th><th>Variety</th>
+                <th>Harvest date</th><th class="numeric-col">Harvest</th><th class="numeric-col">Yield</th>
+                <th class="numeric-col">Input cost</th><th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for record in records %}
+            <tr>
+                <td class="fw-semibold">{{ record.farm.name }}</td>
+                <td>{{ record.farm.farmer.full_name }}</td>
+                <td>{{ record.season.name }} {{ record.season.year }}</td>
+                <td>{{ record.rice_variety }}</td>
+                <td>{{ record.harvest_date|palay_date if record.harvest_date else "Not set" }}</td>
+                <td class="numeric-col">{{ "{:,.2f}".format(record.harvested_kg) }} kg</td>
+                <td class="numeric-col">{{ "{:,.2f}".format(record.yield_per_hectare) }} kg/ha</td>
+                <td class="numeric-col cost-value">₱{{ "{:,.2f}".format(record.total_cost) }}</td>
+                <td>
+                    {% if current_user.role in ["administrator", "staff"] %}
+                    <details>
+                        <summary class="btn btn-sm btn-outline-green">Edit</summary>
+                        <form method="post" action="{{ url_for('records.record_update', item_id=record.id) }}" class="record-edit-form">
+                            <label class="form-label">Rice field</label>
+                            <select class="form-select form-select-sm mb-2" name="farm_id" required>
+                                {% for farm in farms %}<option value="{{ farm.id }}" {% if farm.id == record.farm_id %}selected{% endif %}>{{ farm.name }}</option>{% endfor %}
+                            </select>
+                            <label class="form-label">Season</label>
+                            <select class="form-select form-select-sm mb-2" name="season_id" required>
+                                {% for season in seasons %}<option value="{{ season.id }}" {% if season.id == record.season_id %}selected{% endif %}>{{ season.name }} {{ season.year }}</option>{% endfor %}
+                            </select>
+                            <label class="form-label">Variety</label>
+                            <input class="form-control form-control-sm mb-2" name="rice_variety" value="{{ record.rice_variety }}" required>
+                            <label class="form-label">Harvest (kg)</label>
+                            <input class="form-control form-control-sm mb-2" name="harvested_kg" type="number" min="0" step=".01" value="{{ record.harvested_kg }}" required>
+                            <label class="form-label">Planting date</label>
+                            <input class="form-control form-control-sm mb-2" name="planting_date" type="date" value="{{ record.planting_date or '' }}">
+                            <label class="form-label">Harvest date</label>
+                            <input class="form-control form-control-sm mb-2" name="harvest_date" type="date" value="{{ record.harvest_date or '' }}">
+                            <label class="form-label">Notes</label>
+                            <input class="form-control form-control-sm mb-2" name="notes" value="{{ record.notes or '' }}">
+                            <button class="btn btn-sm btn-green" type="submit">Save</button>
+                        </form>
+                    </details>
+                    <details class="harvest-cost-details">
+                        <summary class="btn btn-sm btn-outline-secondary mt-2">Costs</summary>
+                        <form method="post" action="{{ url_for('records.cost_add', item_id=record.id) }}" class="record-cost-form">
+                            <label class="form-label" for="cost-category-{{ record.id }}">Category</label>
+                            <select class="form-select form-select-sm mb-2" id="cost-category-{{ record.id }}" name="category">
+                                <option>Seeds</option><option>Fertilizer</option><option>Labor</option>
+                                <option>Pesticides</option><option>Machinery</option><option>Other</option>
+                            </select>
+                            <label class="form-label" for="cost-description-{{ record.id }}">Description</label>
+                            <input class="form-control form-control-sm mb-2" id="cost-description-{{ record.id }}" name="description" maxlength="180">
+                            <label class="form-label" for="cost-amount-{{ record.id }}">Amount (₱)</label>
+                            <input class="form-control form-control-sm mb-2 numeric-input" id="cost-amount-{{ record.id }}" name="amount" type="number" min="0" step=".01" required>
+                            <button class="btn btn-sm btn-green" type="submit">Save cost</button>
+                        </form>
+                        {% for cost in record.costs %}
+                        <div class="cost-line">
+                            <strong>{{ cost.category }}</strong>
+                            {% if cost.description %}<span>{{ cost.description }}</span>{% endif %}
+                            <span class="cost-value">₱{{ "{:,.2f}".format(cost.amount) }}</span>
+                            {% if current_user.role == "administrator" %}
+                            <form method="post" action="{{ url_for('records.cost_delete', item_id=cost.id) }}" onsubmit="return confirm('Delete this input cost?')">
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </details>
+                    {% endif %}
+                    {% if current_user.role == "administrator" %}
+                    <form method="post" action="{{ url_for('records.record_delete', item_id=record.id) }}" onsubmit="return confirm('Delete this harvest record?')">
+                        <button class="btn btn-sm btn-outline-danger mt-2" type="submit">Delete</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="9" class="empty">
+                <strong>No harvest records found.</strong>
+                <span>Try changing your search or filters.</span>
+                <a href="{{ url_for('records.record_list') }}">Reset search and filters</a>
+            </td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if pagination.pages > 1 %}
+<nav class="pagination-wrap" aria-label="Harvest record pages">
+    <span class="pagination-summary">Showing {{ pagination.first }}-{{ pagination.last }} of {{ pagination.total }}</span>
+    {% if pagination.has_prev %}
+    <a class="btn btn-outline-green btn-sm" href="{{ url_for('records.record_list', page=pagination.prev_num, q=search, farm_id=selected_farm, season_id=selected_season, sort=sort) }}">Previous</a>
+    {% endif %}
+    <span>Page {{ pagination.page }} of {{ pagination.pages }}</span>
+    {% if pagination.has_next %}
+    <a class="btn btn-outline-green btn-sm" href="{{ url_for('records.record_list', page=pagination.next_num, q=search, farm_id=selected_farm, season_id=selected_season, sort=sort) }}">Next</a>
+    {% endif %}
+</nav>
+{% elif pagination.total > 0 %}
+<div class="pagination-wrap pagination-summary">Showing {{ pagination.first }}-{{ pagination.last }} of {{ pagination.total }}</div>
+{% endif %}
+{% endblock %}

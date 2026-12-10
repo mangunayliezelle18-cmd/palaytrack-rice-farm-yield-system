@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<section class="hero-banner" aria-label="Dashboard overview">
+    <div>
+        <span class="eyebrow">FIELD OVERVIEW</span>
+        <h1>Good day, {{ current_user.effective_name }}!</h1>
+        <p>Monitor rice production, farm area, harvest records and input costs.</p>
+    </div>
+</section>
+
+<div class="dashboard-kpis row g-3 mt-2 dashboard-stat-grid">
+    {% if current_user.role in ["administrator", "staff"] %}
+    <div class="col-6 col-xl-3"><div class="stat-card stat-card-image"><img class="stat-photo" src="{{ url_for('static', filename='images/dashboard-farmers-philippines.jpg') }}" alt="Filipino rice farmers working in a paddy"><div class="stat-label">Registered farmers</div><div class="stat-value">{{ farmer_count }}</div><div class="stat-unit">profiles</div></div></div>
+    {% endif %}
+    <div class="col-6 col-xl-3"><div class="stat-card stat-card-image"><img class="stat-photo" src="{{ url_for('static', filename='images/dashboard-rice-paddies.jpeg') }}" alt="Rows of lush green rice paddies"><div class="stat-label">Rice fields</div><div class="stat-value">{{ farm_count }}</div><div class="stat-unit">fields</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card stat-card-image"><img class="stat-photo" src="{{ url_for('static', filename='images/dashboard-farm-area.webp') }}" alt="Aerial view of terraced rice farmland"><div class="stat-label">Farm area</div><div class="stat-value">{{ "{:,.2f}".format(total_area) }}</div><div class="stat-unit">hectares</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card stat-card-image"><img class="stat-photo" src="{{ url_for('static', filename='images/dashboard-golden-rice.jpg') }}" alt="Mature golden rice stalks ready for harvest"><div class="stat-label">Total harvest</div><div class="stat-value">{{ "{:,.2f}".format(total_harvest) }}</div><div class="stat-unit">kg</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card stat-card-image"><img class="stat-photo" src="{{ url_for('static', filename='images/dashboard-healthy-rice.jpeg') }}" alt="Healthy green rice crops in a field"><div class="stat-label">Weighted yield</div><div class="stat-value">{{ "{:,.2f}".format(avg_yield) }}</div><div class="stat-unit">kg / hectare</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card stat-card-image"><img class="stat-photo" src="{{ url_for('static', filename='images/dashboard-input-costs.jpg') }}" alt="Seedling trays at a Philippine farm nursery"><div class="stat-label">Input costs</div><div class="stat-value">₱{{ "{:,.2f}".format(total_cost) }}</div><div class="stat-unit">PHP</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card stat-card-image"><img class="stat-photo" src="{{ url_for('static', filename='images/dashboard-cropping-season.jpeg') }}" alt="Young rice seedlings growing in a flooded paddy"><div class="stat-label">Cropping seasons</div><div class="stat-value">{{ season_count }}</div><div class="stat-unit">seasons</div></div></div>
+</div>
+{% if current_user.role in ["administrator", "staff"] %}
+<p class="dashboard-photo-attribution">Farmer photograph: <a href="https://commons.wikimedia.org/w/index.php?curid=12880626" target="_blank" rel="noopener noreferrer">IRRI Images via Wikimedia Commons</a>, licensed under <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a>. Cropped for display.</p>
+{% endif %}
+
+<div class="dashboard-content row g-4 mt-1">
+    <div class="col-12">
+        <div class="section-heading"><div><span class="eyebrow">LATEST ACTIVITY</span><h2>Recent harvest records</h2></div><a class="btn btn-green" href="{{ url_for('records.record_list') }}">View records</a></div>
+        <div class="table-card table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Rice field</th><th>Farmer</th><th>Season</th><th>Variety</th><th class="numeric-col">Harvest</th><th class="numeric-col">Yield</th></tr></thead>
+                <tbody>
+                {% for r in recent %}
+                <tr><td class="fw-semibold">{{ r.farm.name }}</td><td>{{ r.farm.farmer.full_name }}</td><td>{{ r.season.name }} {{ r.season.year }}</td><td>{{ r.rice_variety }}</td><td class="numeric-col">{{ "{:,.2f}".format(r.harvested_kg) }} kg</td><td class="numeric-col">{{ "{:,.2f}".format(r.yield_per_hectare) }} kg/ha</td></tr>
+                {% else %}
+                <tr><td colspan="6" class="empty">No harvest records are available.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

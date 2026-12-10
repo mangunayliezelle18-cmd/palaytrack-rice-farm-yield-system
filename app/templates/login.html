@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="login-wrap" aria-label="PalayTrack sign in">
+    <section class="login-art" aria-label="Rice farm introduction">
+        <div class="login-copy">
+            <span class="eyebrow">RICE FARM MANAGEMENT</span>
+            <h1>Grow better.<br>Harvest smarter.</h1>
+            <p>Record fields, seasons and harvest performance in one organized workspace.</p>
+        </div>
+    </section>
+    <section class="login-panel" aria-labelledby="login-title">
+        <div class="login-brand">
+            <div class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 48 48"><path d="M24 42C11 32 8 19 17 7c2 8 5 12 7 14C25 13 31 8 35 5c5 15 1 28-11 37Z"/><path d="M24 40V19M24 29l-7-8M24 34l8-10"/></svg>
+            </div>
+            <div>
+                <strong>{{ system_settings.app_name }}</strong>
+                <small>RICE FARM RECORDS</small>
+            </div>
+        </div>
+        <h2 id="login-title">Welcome back</h2>
+        <p class="muted">Sign in to your PalayTrack account</p>
+        <form method="post" class="login-form">
+            <div class="mb-3">
+                <label class="form-label" for="login_username">Username</label>
+                <input class="form-control" id="login_username" name="username" autocomplete="username" required autofocus>
+            </div>
+            <div class="mb-4 password-field">
+                <label class="form-label" for="login_password">Password</label>
+                <div class="password-input-wrap">
+                    <input class="form-control" id="login_password" name="password" type="password" autocomplete="current-password" required>
+                    <button class="password-toggle" id="passwordToggle" type="button"
+                            aria-label="Show password" aria-pressed="false">
+                        <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                        <svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M3 3l18 18M10.6 6.2A10.7 10.7 0 0 1 12 6c6.5 0 10 6 10 6a16 16 0 0 1-3.1 3.7M6.2 6.2C3.5 8 2 12 2 12s3.5 6 10 6c1.1 0 2.1-.2 3-.5"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <button class="btn btn-green w-100" type="submit">Sign in</button>
+        </form>
+        <small class="muted d-block mt-4">PalayTrack · Rice farm data made clear</small>
+    </section>
+</div>
+<script>
+(function () {
+    const passwordInput = document.getElementById("login_password");
+    const toggle = document.getElementById("passwordToggle");
+    if (!passwordInput || !toggle) return;
+    toggle.addEventListener("click", function () {
+        const show = passwordInput.type === "password";
+        passwordInput.type = show ? "text" : "password";
+        toggle.setAttribute("aria-label", show ? "Hide password" : "Show password");
+        toggle.setAttribute("aria-pressed", String(show));
+        toggle.classList.toggle("is-visible", show);
+    });
+}());
+</script>
+{% endblock %}

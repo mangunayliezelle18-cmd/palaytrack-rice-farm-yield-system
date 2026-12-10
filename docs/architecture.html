@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PalayTrack System Architecture</title>
+    <style>
+        :root{color-scheme:light;--green:#254d35;--cream:#f6f5ec;--ink:#25352b}
+        body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,sans-serif;line-height:1.55}
+        main{max-width:1100px;margin:auto;padding:32px 20px}
+        h1,h2,h3{color:var(--green)}section{background:#fff;border:1px solid #e0e5da;border-radius:12px;padding:20px;margin:16px 0}
+        table{width:100%;border-collapse:collapse}th,td{text-align:left;border-bottom:1px solid #edf0e8;padding:10px;vertical-align:top}
+        th{background:#f7f8f3}code{font-family:Consolas,monospace}.mermaid{overflow-x:auto;background:#1d3325;color:#edf3ea;border-radius:8px;padding:16px}
+        a{color:#3f7048}.status{display:inline-block;border-radius:999px;background:#edf4e8;padding:4px 8px;margin:2px;font-weight:700}
+        @media(max-width:760px){main{padding:20px 12px}table{display:block;overflow-x:auto}}
+    </style>
+</head>
+<body>
+<main>
+    <h1>PalayTrack System Architecture</h1>
+    <p>This document describes components confirmed in the existing Flask project. It does not claim that public deployment or external integrations exist.</p>
+    <p><strong>Status legend:</strong>
+        <span class="status">Live</span>
+        <span class="status">Inactive</span>
+        <span class="status">Simulated</span>
+        <span class="status">Planned</span>
+    </p>
+
+    <section>
+        <h2>Architecture</h2>
+        <table>
+            <thead><tr><th>Layer</th><th>Actual component</th><th>Status</th></tr></thead>
+            <tbody>
+                <tr><td>Users and roles</td><td>Administrator, Staff, and Farm Owner. Farm Owner queries are scoped to the linked farmer and farms.</td><td>Live</td></tr>
+                <tr><td>Frontend</td><td>Jinja templates, Bootstrap 5, shared CSS, static images, inline SVG icons</td><td>Live</td></tr>
+                <tr><td>Backend</td><td>Flask blueprints and routes in <code>app/routes.py</code>; analytics and chart services</td><td>Live</td></tr>
+                <tr><td>Data</td><td>SQLite and SQLAlchemy models: User, Farmer, Farm, Season, FarmRecord, InputCost, Notification, UserPreference, SystemSetting</td><td>Live</td></tr>
+                <tr><td>Hosting</td><td>Local Flask server or Gunicorn through <code>Procfile</code>; no verified public deployment</td><td>Planned</td></tr>
+                <tr><td>External APIs</td><td>None integrated</td><td>Inactive</td></tr>
+                <tr><td>Payment integration</td><td>No payment provider or payment workflow exists</td><td>Inactive</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>Build and Deployment Pipeline</h2>
+        <ol>
+            <li><strong>Local development:</strong> Live locally through <code>python run.py</code> or the configured virtual environment. The development configuration enables debug only for <code>ENVIRONMENT=development</code>.</li>
+            <li><strong>Source repository:</strong> Partial — GitHub repository <code>https://github.com/mangunayliezelle18-cmd/palaytrack-rice-farm-yield-system</code> exists, but the local workspace has no Git repository or remote configured.</li>
+            <li><strong>Hosting/build platform:</strong> Planned — <code>Procfile</code> specifies Gunicorn, but no free provider, database, build, account, or deployment has been verified.</li>
+            <li><strong>Live URL:</strong> Not available; not claimed or fabricated.</li>
+            <li><strong>Database persistence:</strong> Required before deployment. SQLite must use provider-provided persistent storage; ephemeral container storage is not sufficient.</li>
+        </ol>
+    </section>
+
+    <section>
+        <h2>REST API and External Integrations</h2>
+        <table>
+            <thead><tr><th>Component</th><th>Actual status</th><th>Evidence</th></tr></thead>
+            <tbody>
+                <tr><td>REST/JSON API</td><td>Inactive / not implemented</td><td><code>app/routes.py</code> exposes server-rendered HTML routes and CSV responses; no JSON endpoint or OpenAPI specification exists.</td></tr>
+                <tr><td>External application APIs</td><td>Inactive / not integrated</td><td>No external API client or credentials are implemented in the application source.</td></tr>
+                <tr><td>Payment integration</td><td>Inactive / not implemented</td><td>No payment provider or payment workflow exists.</td></tr>
+                <tr><td>Database migration to hosted PostgreSQL</td><td>Planned / approval required</td><td>The working database is SQLite. No production migration has been prepared or approved.</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>Mermaid Processing Pipeline</h2>
+        <pre class="mermaid"><code>flowchart LR
+    A[Browser: login, harvest form, filters, or CSV] --> B[Flask route and CSRF validation]
+    B --> C[Role and session authorization]
+    C --> D[SQLAlchemy query or commit]
+    D --> E[SQLite: rice farm records and costs]
+    E --> F[Analytics and chart services]
+    F --> G[Jinja response, CSV download, or redirect]</code></pre>
+    </section>
+
+    <section>
+        <h2>Runtime flows</h2>
+        <h3>Login and authorization</h3>
+        <ol>
+            <li>Open <code>/login</code>.</li>
+            <li>POST username and password with CSRF.</li>
+            <li>Load the active User and verify its Werkzeug password hash.</li>
+            <li>Create the Flask-Login session and session-generation marker.</li>
+            <li>Apply role checks and Farm Owner record visibility on protected routes.</li>
+            <li>POST to <code>/logout</code> to clear the session and redirect to login.</li>
+        </ol>
+        <h3>Harvest record creation</h3>
+        <ol>
+            <li>Administrator or Staff POSTs to <code>/records/add</code>.</li>
+            <li>Flask loads the Farm and Season and validates values and dates.</li>
+            <li>SQLAlchemy commits a FarmRecord to SQLite and adds an administrator notification.</li>
+            <li>The browser receives a redirect to the Harvest Records list.</li>
+        </ol>
+    </section>
+
+    <section>
+        <h2>AI Slop vs. Engineered</h2>
+        <p><strong>Comparison status:</strong> No genuine, provenance-confirmed AI-Slop source, before screenshot, or historical test output was found.</p>
+        <p><strong>Available evidence:</strong> Current-engineered screenshots are present for the Dashboard and Harvest Records at 1366 × 768 and 390 × 844. They were captured from an isolated Flask instance using fictional demonstration records. The older backup remains an older functional baseline only.</p>
+        <p><strong>Missing evidence:</strong> The authentic original AI-Slop source or repository state, original AI prompts/chat export, before screenshots, and comparable baseline test output.</p>
+        <p><strong>Test evidence:</strong> The existing suite passed 31 tests with 3 SQLAlchemy deprecation warnings. Tests use isolated in-memory SQLite. No comparable Slop test suite exists.</p>
+        <p>See <a href="ai_slop_comparison.md">docs/ai_slop_comparison.md</a> and <a href="evidence/ai-slop-vs-engineered/evidence-notes.md">the evidence notes</a>. No reconstructed or fabricated AI-Slop result is claimed.</p>
+        <table>
+            <thead><tr><th>Criterion</th><th>AI-Slop / original</th><th>Engineered implementation</th></tr></thead>
+            <tbody>
+                <tr><td>Code Structure</td><td>Not Verified</td><td>Flask package separated into routes, models, templates, static assets, and services.</td></tr>
+                <tr><td>Readability</td><td>Not Verified</td><td>Named modules and shared Jinja layout; no measured baseline comparison.</td></tr>
+                <tr><td>Validation</td><td>Not Verified</td><td>CSRF, role, date/value, finite/negative harvest, and CSV checks; verified by current tests.</td></tr>
+                <tr><td>Error Handling</td><td>Not Verified</td><td>403, 404, and 500 templates plus route guards and flash responses.</td></tr>
+                <tr><td>Security</td><td>Not Verified</td><td>Flask-Login, password hashes, role decorators, CSRF, secure production-cookie settings.</td></tr>
+                <tr><td>Accessibility</td><td>Not Verified</td><td>Semantic templates and labels exist; no automated baseline or current scan is recorded.</td></tr>
+                <tr><td>Responsiveness</td><td>Not Verified</td><td>Current Dashboard and Harvest Records rendered at 1366 × 768 and 390 × 844.</td></tr>
+                <tr><td>Performance</td><td>Not Verified</td><td>No benchmark or load test was run.</td></tr>
+                <tr><td>Tests</td><td>Not Verified</td><td>31 passed, 3 SQLAlchemy Query.get deprecation warnings; tests use in-memory SQLite.</td></tr>
+                <tr><td>Documentation</td><td>Not Verified</td><td>README, architecture documentation, evidence notes, backup records, and this section.</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>Responsive and Theme Readiness</h2>
+        <p>Desktop, tablet, and mobile breakpoints are implemented for the application shell and architecture grid. Dark mode is supported by the application theme, but the dedicated architecture cards should receive explicit dark-mode verification before claiming full visual parity in both themes.</p>
+        <p><strong>Readability status:</strong> Partial until an actual browser rendering under light and dark modes is captured and reviewed.</p>
+    </section>
+</main>
+</body>
+</html>

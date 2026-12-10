@@ -1,0 +1,625 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--green:#254d35;--green2:#3f7048;--leaf:#78964b;--gold:#d8b65c;--cream:#f6f5ec;--soil:#76563d;--ink:#25352b;--muted:#7c887d}
+*{box-sizing:border-box}body{background:#f4f5ef;color:var(--ink);font-family:'DM Sans',sans-serif}.top-strip{height:5px;background:linear-gradient(90deg,#254d35 0 55%,#d8b65c 55% 78%,#78964b 78%)}.app-nav{background:#234630;box-shadow:0 4px 18px #203b2b20}.navbar-brand{font-family:Manrope,sans-serif;letter-spacing:-.5px}.nav-link{color:#e4eadf!important;font-size:.92rem;margin:0 .25rem}.nav-link:hover{color:#e5c96d!important}.container-fluid{max-width:1600px}.hero-banner{min-height:190px;border-radius:18px;padding:32px 38px;background:linear-gradient(110deg,#244b34ed,#456c3cdd),repeating-linear-gradient(165deg,#fff1 0 2px,transparent 2px 22px);color:#fff;display:flex;justify-content:space-between;align-items:center;overflow:hidden}.hero-banner h1,.page-heading h1{font:800 clamp(1.8rem,3vw,2.5rem) Manrope,sans-serif;letter-spacing:-1.2px;margin:7px 0}.hero-banner p{color:#dce7d7;margin:0}.hero-icon{font-size:5rem;filter:drop-shadow(0 8px 8px #142c1d55)}.eyebrow{font-size:.68rem;letter-spacing:1.8px;font-weight:700;color:#b99b4f}.hero-banner .eyebrow{color:#e5cd7d}.stat-card,.form-card,.table-card,.field-card,.season-card,.record-card{background:#fff;border:1px solid #e8ebdf;border-radius:14px;box-shadow:0 5px 18px #243c2910}.stat-card{padding:20px;position:relative;min-height:142px}.stat-icon{font-size:1.45rem}.stat-label{font-size:.83rem;color:var(--muted);margin-top:8px}.stat-value{font:800 1.8rem Manrope,sans-serif;color:var(--green);line-height:1.3}.stat-unit{font-size:.72rem;color:#9aa397}.section-heading,.page-heading{display:flex;align-items:end;justify-content:space-between;gap:20px;margin:28px 0 16px}.section-heading h2{font:700 1.25rem Manrope;margin:4px 0}.page-heading{margin:0 0 25px}.page-heading h1{color:var(--green)}.page-heading p{color:var(--muted);margin:0}.table-card{overflow:hidden;padding:4px 18px}.table{--bs-table-bg:transparent}.table thead th{font-size:.7rem;letter-spacing:.8px;text-transform:uppercase;color:#859083;border-bottom:1px solid #edf0e8;padding:16px 12px}.table td{padding:15px 12px;border-color:#f0f1eb;font-size:.88rem}.empty{padding:28px!important;text-align:center;color:#8a9588}.panel{background:#fff;border:1px dashed #d8dfd2;border-radius:14px}.form-card{padding:24px}.form-card h3{font:700 1.08rem Manrope;color:var(--green);margin:0 0 20px}.form-label{font-size:.78rem;font-weight:700;color:#526353}.form-control,.form-select{border-color:#dfe5da;border-radius:8px;padding:.65rem .8rem;font-size:.88rem}.form-control:focus,.form-select:focus{border-color:#73945f;box-shadow:0 0 0 .2rem #73945f22}.btn-green{background:var(--green2);border-color:var(--green2);color:#fff;font-weight:600;border-radius:8px;padding:.62rem 1rem}.btn-green:hover{background:var(--green);color:#fff}.btn-outline-green{border:1px solid var(--green2);color:var(--green2)}.field-card{padding:18px}.field-illustration{height:90px;border-radius:10px;background:linear-gradient(160deg,#e5edcf,#a6bd7c);display:flex;align-items:center;justify-content:center;font-size:2rem;letter-spacing:8px;margin-bottom:15px}.field-tag{font-size:.62rem;font-weight:800;letter-spacing:1.1px;color:#8b773e;background:#f6f0d9;padding:5px 8px;border-radius:5px}.field-card h3,.season-card h3,.record-card h3{font:700 1.05rem Manrope;margin:10px 0 4px;color:var(--green)}.field-card p,.record-card p{font-size:.82rem;color:var(--muted);margin:0}.field-meta{display:flex;gap:40px;border-top:1px solid #edf0e8;padding-top:14px;margin-top:15px}.field-meta strong,.field-meta small{display:block}.field-meta strong{font-size:.95rem}.field-meta small,.harvest-number small{font-size:.6rem;letter-spacing:1px;color:#899487}.season-grid{display:grid;gap:12px}.season-card{display:flex;align-items:center;gap:16px;padding:18px}.season-card>div:nth-child(2){flex:1}.season-symbol{width:48px;height:48px;border-radius:12px;background:#f2f3e8;display:grid;place-items:center;font-size:1.5rem}.season-card h3{margin:8px 0 2px}.season-card small{color:var(--muted)}.record-card{padding:18px}.record-main{display:flex;align-items:center;gap:16px}.record-icon{font-size:1.8rem;background:#f1f4e7;border-radius:12px;padding:12px}.record-card h3 small{font:500 .85rem 'DM Sans';color:#778276}.harvest-number{text-align:right;min-width:95px}.harvest-number strong{display:block;font:800 1.25rem Manrope;color:var(--green)}.record-bottom{border-top:1px solid #edf0e8;margin-top:16px;padding-top:13px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:.8rem}.cost-form{display:flex;gap:6px;flex:1;min-width:280px}.cost-form>*{min-width:0}.cost-form select{max-width:115px}.cost-form input:nth-child(2){max-width:180px}.cost-form input:nth-child(3){max-width:120px}.chart-image{width:100%;max-height:390px;object-fit:contain}.footer{background:#e9ede3;padding:22px 0;color:var(--green);font-weight:700;font-size:.85rem}.footer span{float:right;color:#899487;font-weight:400}.muted{color:var(--muted)}.login-wrap{max-width:1000px;min-height:570px;margin:3vh auto;background:#fff;border-radius:22px;overflow:hidden;display:grid;grid-template-columns:1.05fr .95fr;box-shadow:0 20px 60px #203b2b18}.login-art{position:relative;overflow:hidden;background:linear-gradient(145deg,#244b34,#62824b);color:white;padding:55px 42px}.login-copy{position:relative;z-index:2;margin-top:80px}.login-copy h1{font:800 2.7rem/1.15 Manrope;letter-spacing:-1.5px}.login-copy p{color:#dce7d7}.login-art .eyebrow{color:#e7cf7b}.sun{position:absolute;width:120px;height:120px;border-radius:50%;background:#e2c36c;right:50px;top:50px;opacity:.9}.field-lines{position:absolute;bottom:-100px;left:-30px;width:130%;height:260px;border-radius:50% 50% 0 0;background:repeating-linear-gradient(0deg,#b2c77c 0 9px,#6e914d 9px 19px);transform:rotate(-8deg);opacity:.75}.login-panel{padding:75px 55px;align-self:center}.brand-mark{font-size:2.5rem}.login-panel h2{font:800 1.8rem Manrope;color:var(--green);margin:15px 0 4px}@media(max-width:760px){.login-wrap{grid-template-columns:1fr}.login-art{min-height:280px;padding:30px}.login-copy{margin-top:45px}.login-copy h1{font-size:2rem}.login-panel{padding:35px 25px}.record-main{flex-wrap:wrap}.harvest-number{text-align:left}.footer span{float:none;display:block}.hero-banner{padding:25px}.hero-icon{font-size:3rem}}
+
+
+/* PalayTrack role-based sidebar */
+.app-sidebar{position:fixed;top:5px;left:0;bottom:0;width:258px;background:#193d2a;color:#f5f7f1;z-index:1040;display:flex;flex-direction:column;padding:24px 15px 16px;overflow-y:auto;box-shadow:5px 0 22px #142b1d18}
+.sidebar-brand{display:flex;align-items:center;gap:11px;padding:0 10px 22px;color:#fff;text-decoration:none;font:800 1.15rem Manrope,sans-serif}
+.sidebar-brand:hover{color:#fff}
+.sidebar-logo{font-size:1.8rem}
+.sidebar-brand small{display:block;font:600 .56rem 'DM Sans',sans-serif;letter-spacing:1.4px;color:#b8cbb9;margin-top:3px}
+.sidebar-user{display:flex;align-items:center;gap:11px;padding:14px 10px;margin-bottom:18px;background:#ffffff12;border:1px solid #ffffff12;border-radius:11px;min-width:0}
+.sidebar-avatar{width:37px;height:37px;flex:0 0 37px;border-radius:50%;display:grid;place-items:center;background:#d8b65c;color:#193d2a;font-weight:800}
+.sidebar-user-info{min-width:0}
+.sidebar-user-info strong,.sidebar-user-info small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sidebar-user-info strong{font-size:.82rem;color:#fff}
+.sidebar-user-info small{font-size:.68rem;color:#c2d0c2;margin-top:3px}
+.sidebar-label{padding:13px 11px 7px;font-size:.61rem;font-weight:800;letter-spacing:1.4px;color:#a9bca9}
+.sidebar-link{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:2px 0;border-radius:8px;color:#e1e9df;text-decoration:none;font-size:.86rem;font-weight:500}
+.sidebar-link>span{width:20px;text-align:center;font-size:1.05rem;color:#c6d5bd}
+.sidebar-link:hover{background:#ffffff12;color:#fff}
+.sidebar-link.active{background:#d8b65c;color:#193d2a;font-weight:700}
+.sidebar-link.active>span{color:#193d2a}
+.sidebar-bottom{margin-top:auto;padding-top:18px;border-top:1px solid #ffffff20}
+.logout-link{color:#f1d5c9}
+.mobile-sidebar-header{display:none}
+.sidebar-overlay{display:none}
+body.has-sidebar{padding-left:258px}
+body>.main-content{min-height:calc(100vh - 150px)}
+@media(max-width:760px){
+ body.has-sidebar{padding-left:0;padding-top:58px}
+ .app-sidebar{top:0;width:270px;transform:translateX(-105%);transition:transform .22s ease}
+ body.sidebar-open .app-sidebar{transform:translateX(0)}
+ .mobile-sidebar-header{display:flex;position:fixed;top:5px;left:0;right:0;height:53px;z-index:1030;background:#234630;color:#fff;align-items:center;gap:13px;padding:0 16px;box-shadow:0 3px 12px #203b2b20}
+ .sidebar-toggle{border:0;background:transparent;color:#fff;font-size:1.5rem;padding:2px 7px}
+ body.sidebar-open .sidebar-overlay{display:block;position:fixed;inset:0;background:#10251b80;z-index:1035}
+}
+.system-announcement{margin:0 0 18px;padding:12px 16px;border:1px solid #d8b65c;border-radius:10px;background:#fff8da;color:#5d4a1f}
+.theme-dark{background:#17231c;color:#dfe7df}
+.theme-dark .stat-card,.theme-dark .form-card,.theme-dark .table-card,.theme-dark .field-card,.theme-dark .season-card,.theme-dark .record-card,.theme-dark .settings-card,.theme-dark .panel{background:#223128;border-color:#385140;color:#dfe7df}
+.theme-dark .table{color:#dfe7df;--bs-table-bg:transparent}
+.theme-dark .table td,.theme-dark .table th{border-color:#385140}
+.theme-dark .form-control,.theme-dark .form-select{background:#1b2921;border-color:#4a6252;color:#eff5ef}
+.theme-dark .form-control:focus,.theme-dark .form-select:focus{background:#1b2921;color:#fff}
+.theme-dark .muted,.theme-dark .page-heading p{color:#aebdaf}
+.theme-dark .footer{background:#101912;color:#dfe7df}
+.theme-dark .system-announcement{background:#4a4021;border-color:#806e37;color:#fff4c8}
+body.compact-sidebar .app-sidebar{width:220px}
+body.compact-sidebar.has-sidebar{padding-left:220px}
+@media(max-width:760px){body.compact-sidebar.has-sidebar{padding-left:0}}
+
+/* System architecture page */
+.architecture-page{max-width:1380px;margin:0 auto}
+.architecture-status{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.status-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid #dfe5da;border-radius:999px;background:#fff;padding:6px 10px;font-size:.76rem;font-weight:700;color:#526353}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#78964b}
+.status-chip.inactive .status-dot{background:#9aa397}
+.status-chip.simulated .status-dot{background:#d8b65c}
+.status-chip.planned .status-dot{background:#7d91a5}
+.architecture-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0}
+.architecture-card{background:#fff;border:1px solid #e8ebdf;border-radius:14px;box-shadow:0 5px 18px #243c2910;padding:20px;min-width:0}
+.architecture-card h2,.architecture-card h3{font-family:Manrope,sans-serif;color:var(--green);margin:0 0 12px}
+.architecture-card h2{font-size:1.05rem}
+.architecture-card h3{font-size:.9rem}
+.architecture-card ul,.architecture-card ol{margin:0;padding-left:20px}
+.architecture-card li{margin:7px 0;font-size:.88rem;line-height:1.55}
+.architecture-card p{font-size:.88rem;line-height:1.65;color:#667468}
+.architecture-flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:16px 0}
+.flow-node{position:relative;background:#f7f8f3;border:1px solid #dde5d8;border-radius:10px;padding:14px;min-width:0}
+.flow-node:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:50%;z-index:2;transform:translateY(-50%);color:#78964b;font-weight:800}
+.flow-node strong{display:block;color:var(--green);font-family:Manrope,sans-serif;font-size:.82rem;margin-bottom:5px}
+.flow-node span{display:block;font-size:.78rem;line-height:1.45;color:#667468}
+.architecture-table-wrap{overflow-x:auto;border:1px solid #e8ebdf;border-radius:12px;background:#fff}
+.architecture-table{width:100%;min-width:760px;border-collapse:collapse}
+.architecture-table th,.architecture-table td{text-align:left;padding:13px 14px;border-bottom:1px solid #edf0e8;font-size:.82rem;vertical-align:top}
+.architecture-table th{background:#f7f8f3;color:#526353;font-size:.72rem;text-transform:uppercase;letter-spacing:.7px}
+.architecture-table tr:last-child td{border-bottom:0}
+.mermaid-source{overflow-x:auto;background:#1d3325;color:#edf3ea;border-radius:10px;padding:16px;font-size:.78rem;line-height:1.55}
+.evidence-placeholder{border:1px dashed #cbd5c5;border-radius:12px;background:#fafbf7;padding:18px;color:#667468}
+.evidence-placeholder strong{display:block;color:var(--green);margin-bottom:5px}
+@media(max-width:980px){.architecture-grid{grid-template-columns:1fr 1fr}.architecture-flow{grid-template-columns:1fr 1fr}.flow-node:not(:last-child)::after{display:none}}
+@media(max-width:760px){.architecture-grid{grid-template-columns:1fr}.architecture-flow{grid-template-columns:1fr}.architecture-card{padding:16px}.architecture-status{align-items:flex-start}}
+
+/* Professional layout refinement */
+:root{--border:#dde5da}
+main.container-fluid{width:calc(100% - 16px);max-width:1500px;margin:0 auto}
+.page-heading{margin:8px 0 28px}
+.page-heading h1{line-height:1.12}
+.section-heading{margin:28px 0 16px}
+.dashboard-kpis .stat-card{height:100%;min-height:150px}
+.dashboard-content{align-items:start}
+.notification-preview{display:grid;gap:12px}
+.notification-preview-item{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px 18px;box-shadow:0 4px 14px #243c2909}
+.notification-preview-item strong{display:block;color:var(--green);margin-bottom:6px}
+.notification-preview-item p{margin:0 0 8px;color:#566456;line-height:1.55}
+.notification-preview-item small{color:#7e8a7e}
+.chart-card,.table-card,.form-card,.settings-card{border-radius:14px}
+.chart-card{background:#fff;border:1px solid var(--border);box-shadow:0 5px 18px #243c290d;padding:20px}
+.chart-card h3{font:700 1.08rem Manrope,sans-serif;color:var(--green);margin:0 0 14px}
+.chart-image{display:block;width:100%;height:auto;max-height:380px;object-fit:contain;background:#fff;border-radius:8px}
+.table-card h3{line-height:1.35}
+.table{margin-bottom:0}
+.table td,.table th{vertical-align:middle}
+.form-card{margin-bottom:24px}
+.form-label{margin-bottom:8px}
+.form-control,.form-select{min-height:44px}
+.form-control::placeholder{color:#929e92;opacity:1}
+.alert{margin-bottom:18px}
+.btn{min-height:42px}
+.btn-sm{min-height:34px}
+.record-bottom{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:end}
+.cost-total{min-width:145px;display:flex;flex-direction:column;gap:4px;color:#647164}
+.cost-total b{font:800 1.15rem Manrope,sans-serif;color:var(--green)}
+.cost-form{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(220px,1.6fr) minmax(150px,.8fr) auto;gap:12px;align-items:end;width:100%;min-width:0}
+.cost-field{min-width:0}
+.cost-description{min-width:0}
+.cost-actions{display:flex;gap:8px;padding-bottom:0}
+.cost-actions .btn{white-space:nowrap}
+details>summary{cursor:pointer;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+.login-wrap{max-width:1120px;min-height:620px;margin:4vh auto;box-shadow:0 24px 70px #1d3a291f}
+.login-art{background-color:#315b3b;background-image:linear-gradient(90deg,#173d27cc,#315b3b66),url("../images/rice-field.jpg");background-size:cover;background-position:center;color:#fff;padding:54px}
+.login-copy{margin-top:220px;max-width:430px}
+.login-copy h1{font-size:clamp(2.25rem,4vw,3.4rem);text-shadow:0 3px 18px #10231880}
+.login-copy p{max-width:390px;line-height:1.7;color:#eff5ed}
+.login-photo-credit{position:absolute;bottom:18px;right:18px;font-size:.66rem;color:#f4f7f1a8}
+.login-panel{padding:60px 54px}
+.login-brand{display:flex;align-items:center;gap:12px;color:var(--green);margin-bottom:34px}
+.login-brand strong,.login-brand small{display:block}
+.login-brand strong{font:800 1.35rem Manrope,sans-serif}
+.login-brand small{font-size:.62rem;letter-spacing:1.4px;color:#7a887b;margin-top:3px}
+.login-panel h2{margin:0 0 7px}
+.login-form .form-label{margin-bottom:8px}
+.login-form .form-control{min-height:48px}
+.theme-dark .notification-preview-item,.theme-dark .chart-card{background:#223128;border-color:#385140;color:#dfe7df}
+.theme-dark .notification-preview-item p,.theme-dark .notification-preview-item small{color:#becbbe}
+.theme-dark .chart-image{background:#223128}
+@media(max-width:991px){
+ .cost-form{grid-template-columns:1fr 1fr}
+ .cost-description{grid-column:auto}
+ .cost-actions{justify-content:flex-start}
+}
+@media(max-width:760px){
+ main.container-fluid{width:100%}
+ .page-heading,.section-heading{align-items:flex-start}
+ .page-heading{margin:4px 0 22px}
+ .hero-banner{min-height:210px}
+ .dashboard-kpis .stat-card{min-height:132px}
+ .record-bottom{grid-template-columns:1fr}
+ .cost-form{grid-template-columns:1fr}
+ .cost-actions{display:grid;grid-template-columns:1fr 1fr}
+ .login-wrap{margin:0;min-height:calc(100vh - 58px);border-radius:0;grid-template-columns:1fr}
+ .login-art{min-height:280px;padding:28px}
+ .login-copy{margin-top:55px}
+ .login-copy h1{font-size:2.15rem}
+ .login-photo-credit{display:none}
+ .login-panel{padding:32px 24px 42px}
+ .login-brand{margin-bottom:22px}
+ .chart-card{padding:16px}
+ .chart-image{max-height:300px}
+ .table-card{padding:4px 8px}
+ .table thead th,.table td{padding:12px 8px}
+}
+/* Critical overflow and season details refinements */
+.page-heading,.section-heading,.season-card,.season-farm-item,.notification-preview-item,
+.stat-card,.chart-card,.form-card,.table-card,.record-card,.login-panel{min-width:0}
+.page-heading h1,.page-heading p,.section-heading h2,.stat-label,.stat-value,.stat-unit,
+.season-card h3,.season-card small,.field-card p,.record-card p,.notification-preview-item,
+.season-farm-item,.table td,.table th,.form-label,.alert,.empty{overflow-wrap:anywhere;word-break:normal}
+.season-card h3 a{color:inherit;text-decoration:none}
+.season-card h3 a:hover{text-decoration:underline}
+.season-card{flex-wrap:wrap}
+.season-card>.btn,.season-card>details,.season-card>form{margin-left:auto}
+.season-farm-item{display:flex;flex-direction:column;gap:5px;padding:12px 0;border-bottom:1px solid #edf0e8}
+.season-farm-item:last-child{border-bottom:0}
+.season-farm-item strong{color:var(--green)}
+.season-farm-item span,.season-farm-item small{color:var(--muted)}
+.season-cost-detail{background:#f8faf5;color:#5d6b5e;font-size:.78rem}
+.season-cost-detail span{display:inline-block;margin-right:14px}
+.login-image-license{font-size:.7rem}
+.login-image-license a{color:#758577;text-decoration:none}
+.login-image-license a:hover{text-decoration:underline}
+.theme-dark .season-farm-item{border-color:#385140}
+.theme-dark .season-cost-detail{background:#1b2921;color:#becbbe}
+.theme-dark .login-image-license a{color:#becbbe}
+@media(max-width:991px){
+ .season-card{align-items:flex-start}
+ .season-card>.btn,.season-card>details,.season-card>form{margin-left:64px}
+}
+@media(max-width:760px){
+ .season-card>.btn,.season-card>details,.season-card>form{margin-left:0;width:100%}
+ .season-card>details form{width:100%}
+ .season-card>div:nth-child(2){width:calc(100% - 64px)}
+ .table-responsive{max-width:100%;overflow-x:auto}
+ .login-image-license{text-align:center}
+}
+
+.password-input-wrap{position:relative}
+.password-input-wrap .form-control{padding-right:48px}
+.password-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);
+ width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:#526353;
+ display:grid;place-items:center;cursor:pointer}
+.password-toggle:hover{background:#edf2e8}
+.password-toggle:focus-visible{outline:3px solid #d8b65c;outline-offset:2px}
+.password-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;
+ stroke-linecap:round;stroke-linejoin:round}
+.password-toggle .eye-closed{display:none}
+.password-toggle.is-visible .eye-open{display:none}
+.password-toggle.is-visible .eye-closed{display:block}
+
+.table-responsive{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.table{table-layout:auto;width:100%}
+.table th{white-space:nowrap}
+.table td{max-width:340px;white-space:normal;overflow-wrap:anywhere}
+.table td form{min-width:0}
+.table td input,.table td select,.table td button{max-width:100%}
+.table-card table{min-width:760px}
+.settings-card .table{min-width:860px}
+.settings-card,.form-card,.panel,.empty{max-width:100%;overflow-wrap:anywhere}
+details{max-width:100%}
+details form{max-width:100%}
+
+/* Final harvest, analytics, and user-management layout */
+.record-filter-grid{display:grid;grid-template-columns:minmax(240px,1.7fr) repeat(3,minmax(145px,.8fr)) auto;gap:14px;align-items:end}
+.record-filter-actions,.analytics-actions,.user-search-controls{display:flex;align-items:center;gap:8px}
+.record-filter-actions .btn,.analytics-actions .btn{min-width:92px}
+.record-filter-actions .record-reset-link{min-width:0;padding:.5rem .3rem}
+.record-results-actions{display:flex;align-items:center;gap:14px}
+.record-result-count,.pagination-summary{color:#68766a;font-size:.86rem;font-variant-numeric:tabular-nums}
+.harvest-record-table table{min-width:1120px}
+.harvest-record-table th,.harvest-record-table td{padding-left:12px;padding-right:12px}
+.harvest-record-table th:nth-child(1){min-width:145px}
+.harvest-record-table th:nth-child(2){min-width:145px}
+.harvest-record-table th:nth-child(3),.harvest-record-table th:nth-child(4){min-width:125px}
+.harvest-record-table th:nth-child(5),.harvest-record-table th:nth-child(6),.harvest-record-table th:nth-child(7),.harvest-record-table th:nth-child(8){white-space:nowrap}
+.harvest-record-table td:nth-child(1),.harvest-record-table td:nth-child(2),.harvest-record-table td:nth-child(3),.harvest-record-table td:nth-child(4){min-width:125px;max-width:240px}
+.harvest-record-table td:nth-child(5),.harvest-record-table td:nth-child(6),.harvest-record-table td:nth-child(7),.harvest-record-table td:nth-child(8){white-space:nowrap}
+.harvest-record-table td:last-child{min-width:150px;white-space:nowrap}
+.harvest-record-table .empty{white-space:normal}
+.harvest-record-table .empty>*{display:block;margin:4px auto}
+.numeric-col,.numeric-input,.cost-value{white-space:nowrap;font-variant-numeric:tabular-nums}
+.cost-value{min-width:130px;display:inline-block;text-align:right}
+.record-edit-form,.record-cost-form{width:260px;max-width:78vw;padding:12px;margin-top:8px;background:#f8faf5;border:1px solid #dde5da;border-radius:10px}
+.cost-line{display:grid;grid-template-columns:1fr;gap:4px;min-width:220px;padding:10px 0;border-bottom:1px solid #edf0e8}
+.cost-line .cost-value{text-align:left}
+.harvest-cost-details{margin-top:8px}
+.pagination-wrap{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:16px}
+.pagination-wrap span{color:#68766a;font-size:.86rem}
+.analytics-actions{justify-content:flex-start}
+.user-search-controls{max-width:760px}
+
+/* Local agricultural imagery */
+.hero-banner{
+ background-image:linear-gradient(90deg,#173d27ed 0%,#315b3bd9 58%,#315b3b99 100%),url("../images/dashboard-rice-paddies.jpeg");
+ background-size:cover;
+ background-position:center 55%;
+}
+.login-art{
+ background-image:linear-gradient(90deg,#173d27df,#315b3b99),url("../images/dashboard-rice-paddies.jpeg");
+}
+.dashboard-kpis .stat-card-image{
+ height:100%;
+ min-height:0;
+ padding:14px;
+}
+.stat-photo{
+ display:block;
+ width:100%;
+ height:72px;
+ margin:0 0 11px;
+ border-radius:9px;
+ object-fit:cover;
+}
+.dashboard-kpis .stat-label{margin-top:0}
+.dashboard-kpis .stat-value{
+ font-size:clamp(1rem,2vw,1.55rem);
+ font-variant-numeric:tabular-nums;
+ white-space:nowrap;
+ overflow-wrap:normal;
+}
+.dashboard-photo-attribution{
+ margin:8px 0 0;
+ color:#778276;
+ font-size:.68rem;
+}
+.dashboard-photo-attribution a{color:var(--green2)}
+@media(max-width:760px){
+ .stat-photo{height:58px;margin-bottom:9px}
+ .dashboard-kpis .stat-card-image{padding:12px}
+ .dashboard-photo-attribution{line-height:1.5}
+}
+.user-search-controls .form-control{max-width:520px;flex:1 1 420px}
+.user-search-controls .btn{flex:0 0 auto}
+.settings-card table th,.settings-card table td{white-space:normal}
+.settings-card table td:nth-child(1){min-width:160px}
+.settings-card table td:nth-child(5){min-width:280px}
+@media(max-width:991px){
+ .record-filter-grid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+ .record-filter-actions{grid-column:1/-1}
+}
+@media(max-width:760px){
+ .record-filter-grid{grid-template-columns:1fr}
+ .record-filter-actions,.analytics-actions{width:100%}
+ .record-filter-actions .btn,.analytics-actions .btn{flex:1}
+ .record-results-actions{gap:8px}
+ .record-results-actions .btn{padding-left:.6rem;padding-right:.6rem}
+ .user-search-controls{display:grid;grid-template-columns:1fr 1fr}
+ .user-search-controls .form-control{max-width:none;width:100%;grid-column:1/-1}
+ .harvest-record-table table{min-width:1180px}
+ .record-edit-form,.record-cost-form{width:min(260px,70vw)}
+}
+
+/* Compact, consistent sizing across PalayTrack pages */
+.page-heading{margin-bottom:20px;gap:14px}
+.page-heading h1{font-size:clamp(1.45rem,2.1vw,2rem);letter-spacing:-.7px}
+.hero-banner h1{font-size:clamp(1.6rem,2.5vw,2.2rem);letter-spacing:-.8px}
+.hero-banner{min-height:160px;padding:24px 28px}
+.login-copy h1{font-size:2.2rem;letter-spacing:-1px}
+.login-panel{padding:48px 40px}
+.stat-card{min-height:124px;padding:16px}
+.stat-value{font-size:1.55rem}
+.section-heading h2{font-size:1.12rem}
+.form-card,.settings-card{padding:18px}
+.form-card h3,.settings-card h3{font-size:1rem;margin-bottom:14px}
+.table-card{padding-left:12px;padding-right:12px}
+.table thead th{font-size:.66rem;letter-spacing:.55px;padding:10px 9px}
+.table td{font-size:.81rem;padding:10px 9px}
+.table-card table{min-width:0}
+.settings-card .table{min-width:800px}
+.form-label{font-size:.74rem;margin-bottom:5px}
+.form-control,.form-select{min-height:38px;padding:.45rem .65rem;font-size:.83rem}
+.btn{min-height:36px;padding:.42rem .78rem;font-size:.83rem}
+.btn-sm{min-height:30px;padding:.3rem .62rem;font-size:.76rem}
+.empty{padding:20px!important}
+.chart-card{padding:16px}
+.chart-card h3{font-size:1rem;margin-bottom:10px}
+.chart-image{max-height:340px}
+.numeric-col,.numeric-input,.cost-value{font-variant-numeric:tabular-nums}
+.table td.numeric-col{max-width:none;text-align:right;white-space:nowrap}
+.table th.numeric-col{text-align:right}
+.numeric-input{text-align:right}
+.cost-line .cost-value{text-align:right}
+.record-filter-actions{flex-wrap:wrap;gap:6px}
+.record-filter-actions .btn{min-width:0}
+.record-clear-link{min-height:30px!important;padding:.3rem .35rem!important;color:var(--green2);text-decoration:none}
+.record-clear-link:hover{text-decoration:underline}
+.record-filter .form-label{font-size:.72rem}
+.record-filter .form-control,.record-filter .form-select{min-height:36px}
+.record-results-actions{gap:10px}
+.record-result-count,.pagination-summary{font-size:.8rem}
+.pagination-wrap{flex-wrap:wrap;gap:8px}
+.analytics-filter-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:10px 12px;align-items:end}
+.analytics-filter-field{min-width:0}
+.analytics-filter-field .form-control,.analytics-filter-field .form-select{width:100%;min-width:0}
+.analytics-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.analytics-actions .btn{min-width:78px}
+.harvest-record-table table{min-width:1120px}
+.harvest-record-table .cost-line{font-size:.8rem}
+@media(max-width:1199px){
+ .analytics-filter-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .analytics-actions{grid-column:1/-1}
+}
+@media(max-width:760px){
+ .hero-banner{min-height:140px;padding:20px}
+ .login-panel{padding:34px 25px}
+ .analytics-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .analytics-actions{grid-column:1/-1}
+ .record-results-actions{flex-wrap:wrap;justify-content:flex-end}
+ .harvest-record-table table{min-width:1180px}
+}
+@media(max-width:480px){
+ .analytics-filter-grid{grid-template-columns:1fr}
+ .analytics-actions{grid-column:auto}
+ .record-results-actions{gap:6px}
+}
+.logout-form{margin:0}
+.logout-form .logout-link{width:100%;border:0;background:transparent;text-align:left;font:inherit;cursor:pointer}
+.logout-form .logout-link:hover{background:#ffffff12;color:#fff}
+
+/* Shared page polish */
+:root{
+ --muted:#667468;
+ --border:#dfe6dc;
+ --surface:#fff;
+ --surface-soft:#f7f8f3;
+}
+body{background:var(--cream);color:var(--ink);line-height:1.55}
+.page-heading{align-items:center}
+.page-heading h1{margin-top:5px}
+.page-heading p{max-width:680px;line-height:1.55}
+.eyebrow{color:#806a2d}
+.hero-banner .eyebrow{color:#f0d98f}
+.btn,.form-control,.form-select{transition:border-color .15s ease,background-color .15s ease,color .15s ease}
+.btn:focus-visible,.sidebar-link:focus-visible,.nav-link:focus-visible,
+.form-control:focus-visible,.form-select:focus-visible,summary:focus-visible{
+ outline:3px solid #d8b65c;
+ outline-offset:2px;
+ box-shadow:none;
+}
+.btn-outline-green{border-color:#52765a;color:#315b3b}
+.btn-outline-green:hover{background:#315b3b;border-color:#315b3b;color:#fff}
+.btn-outline-secondary{border-color:#68766a;color:#4f5c51}
+.btn-outline-secondary:hover{background:#4f5c51;color:#fff}
+.panel{padding:24px}
+.empty{color:#59675b;line-height:1.55}
+.form-card,.settings-card,.table-card,.field-card,.season-card,.record-card,.chart-card{
+ border-color:var(--border);
+ box-shadow:0 3px 14px #243c2909;
+}
+.form-card,.settings-card{padding:22px}
+.form-card h3,.settings-card h3,.chart-card h3{
+ color:var(--green);
+ letter-spacing:-.02em;
+}
+.form-label{color:#465749;font-size:.78rem}
+.form-control,.form-select{color:#26372b;background-color:#fff;border-color:#cdd8cd}
+.form-control::placeholder{color:#68776c}
+.stat-label,.notification-preview-item small,.season-card small,
+.field-meta small,.harvest-number small{color:#667468}
+.stat-unit{color:#5d6b5e}
+.field-tag{color:#665524}
+.dashboard-photo-attribution{color:#667468}
+.footer span{color:#5f6d62}
+.login-brand small{color:#667468}
+.record-result-count,.pagination-summary{color:#5d6b5e}
+.table thead th{color:#58685a}
+.table td{color:#2e3b31}
+.theme-dark{
+ --muted:#b8c5ba;
+ --border:#385140;
+ --surface:#223128;
+ --surface-soft:#1b2921;
+}
+.theme-dark .page-heading h1,.theme-dark .form-card h3,
+.theme-dark .settings-card h3,.theme-dark .chart-card h3,
+.theme-dark .field-card h3,.theme-dark .season-card h3,
+.theme-dark .section-heading h2{color:#dfe9d7}
+.theme-dark .form-label,.theme-dark .table td,.theme-dark .table th,
+.theme-dark .empty,.theme-dark .field-card p,.theme-dark .season-card small{color:#c3d0c4}
+.theme-dark .btn-outline-green{border-color:#a9c49e;color:#cfe0c6}
+.theme-dark .btn-outline-green:hover{background:#78964b;color:#14251a}
+.theme-dark .btn-outline-secondary{border-color:#aebcaf;color:#dce7dc}
+.theme-dark .btn-outline-secondary:hover{background:#aebcaf;color:#17231c}
+
+/* Rice fields */
+.farm-management-layout,.farm-card-grid{min-width:0}
+.field-card{height:100%;padding:16px}
+.field-photo{
+ display:block;
+ width:100%;
+ height:112px;
+ margin-bottom:15px;
+ border-radius:10px;
+ object-fit:cover;
+}
+.field-card h3{margin:9px 0 5px}
+.field-location{min-height:1.45em;color:#58685a;overflow-wrap:anywhere}
+.field-meta{gap:24px;align-items:flex-start}
+.field-meta>div{min-width:0}
+.field-meta strong{overflow-wrap:anywhere}
+.field-actions form{max-width:100%}
+.field-actions input,.field-actions select{width:100%}
+.field-card>form{margin-top:8px}
+.theme-dark .field-location{color:#c3d0c4}
+
+/* Season list and detail */
+.season-management-layout{min-width:0}
+.season-grid{gap:14px}
+.season-card{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:14px;padding:16px}
+.season-card-content{min-width:0}
+.season-card h3{overflow-wrap:anywhere}
+.season-symbol{flex:0 0 44px;width:44px;height:44px;border:1px solid #e4e9dc;color:var(--green);background:#f4f6ed}
+.season-symbol svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.season-card-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.season-card-actions form{margin:0}
+.season-edit-form{min-width:220px;padding:12px;margin-top:8px;background:var(--surface-soft);border:1px solid var(--border);border-radius:10px}
+.season-detail-kpis .stat-value{font-size:clamp(1.05rem,2vw,1.55rem)}
+.participating-fields-card{height:100%}
+.season-farm-item{gap:6px}
+.season-cost-detail{line-height:1.7}
+.season-record-table{min-width:0}
+.theme-dark .season-symbol{background:#2b3c30;border-color:#405644;color:#d9e8d2}
+.theme-dark .season-edit-form{background:#1b2921;border-color:#385140}
+
+/* Harvest and inline input-cost workflows */
+.record-management-tools .form-card{height:100%}
+.record-import-card p{color:#5d6b5e;line-height:1.55}
+.record-create-card .form-label{display:block}
+.record-filter{border:1px solid var(--border)}
+.record-search-field{min-width:0}
+.record-filter-actions{justify-content:flex-start}
+.record-results-heading{gap:14px;flex-wrap:wrap}
+.harvest-record-table{border:1px solid var(--border)}
+.harvest-record-table td:last-child{vertical-align:top}
+.harvest-cost-details>summary{white-space:nowrap}
+.record-edit-form,.record-cost-form{
+ box-shadow:0 5px 15px #1e39220e;
+}
+.cost-line{align-items:start}
+.cost-line form{margin-top:4px}
+.cost-value{color:#314d35;font-weight:600}
+.theme-dark .record-import-card p{color:#c3d0c4}
+.theme-dark .record-edit-form,.theme-dark .record-cost-form,
+.theme-dark .season-cost-detail{background:#1b2921;border-color:#385140;color:#d0ddd1}
+.theme-dark .cost-value{color:#d8e6d5}
+
+/* Notifications */
+.notification-page-heading{align-items:flex-end}
+.notification-page-actions{flex:0 0 auto}
+.notification-page-actions form{margin:0}
+.notification-list{display:grid;gap:10px}
+.notification-item{
+ display:flex;
+ align-items:flex-start;
+ justify-content:space-between;
+ gap:18px;
+ min-width:0;
+ padding:18px 20px;
+ background:#fff;
+ border:1px solid var(--border);
+ border-radius:12px;
+ box-shadow:0 3px 12px #243c2908;
+}
+.notification-item.is-unread{border-left:4px solid var(--gold);padding-left:17px}
+.notification-content{min-width:0}
+.notification-title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.notification-title-row h2{margin:0;color:var(--green);font:700 1rem Manrope,sans-serif}
+.notification-content p{margin:8px 0;color:#3f4d42;overflow-wrap:anywhere}
+.notification-content small{color:#667468}
+.notification-status{background:#e8efe3;color:#315b3b;font-size:.7rem;font-weight:700}
+.notification-status.is-read{background:#eef0ec;color:#4e5d50}
+.notification-empty{padding:28px}
+.theme-dark .notification-item{background:#223128;border-color:#385140}
+.theme-dark .notification-item.is-unread{border-left-color:var(--gold)}
+.theme-dark .notification-title-row h2{color:#dce9d5}
+.theme-dark .notification-content p,.theme-dark .notification-content small{color:#c3d0c4}
+.theme-dark .notification-status{background:#304c37;color:#d9e8d2}
+.theme-dark .notification-status.is-read{background:#36443a;color:#c3d0c4}
+
+/* Account and system settings */
+.settings-card{max-width:100%;background:#fff;border-radius:14px}
+.settings-card form{min-width:0}
+.settings-section-heading{
+ padding-bottom:10px;
+ margin:0 0 16px;
+ border-bottom:1px solid var(--border);
+}
+.settings-help{display:block;margin-top:7px;color:#667468;line-height:1.5}
+.settings-option{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:16px;
+ padding:15px 0;
+ border-top:1px solid #e7ece4;
+}
+.settings-option strong{color:var(--green)}
+.settings-option p{margin:4px 0 0;color:#5d6b5e}
+.settings-option .form-check-input{flex:0 0 auto;width:1.15rem;height:1.15rem}
+.system-settings-card,.personal-settings-card{max-width:920px;margin-inline:auto}
+.theme-dark .settings-card{background:#223128}
+.theme-dark .settings-option{border-color:#385140}
+.theme-dark .settings-option strong{color:#dce9d5}
+.theme-dark .settings-option p,.theme-dark .settings-help{color:#c3d0c4}
+
+/* User-management table and forms */
+.user-management-card{padding:22px}
+.account-create-form{padding:16px;background:var(--surface-soft);border:1px solid var(--border);border-radius:11px}
+.user-search-form{max-width:760px}
+.user-management-table{border:1px solid var(--border);border-radius:10px}
+.user-management-table .table{min-width:940px}
+.user-management-table .table th{white-space:nowrap}
+.user-management-table .table td{vertical-align:top}
+.user-management-table td form{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.user-management-table td form .form-control,
+.user-management-table td form .form-select{flex:1 1 145px;min-width:130px}
+.user-management-table td form .form-check{flex:0 0 auto}
+.theme-dark .account-create-form{background:#1b2921;border-color:#385140}
+
+/* Login and shared empty/error states */
+.login-art{background-position:center 55%}
+.login-copy{max-width:400px}
+.login-copy h1{text-wrap:balance}
+.brand-mark{display:grid;place-items:center}
+.brand-mark svg{width:42px;height:42px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.login-panel{min-width:0}
+.login-form .form-control{min-height:46px}
+.error-page{max-width:680px;margin:6vh auto;padding:36px;text-align:left;border-style:solid}
+.error-page h1{margin:8px 0 12px;color:var(--green);font:800 clamp(1.5rem,3vw,2rem) Manrope,sans-serif}
+.error-page p{color:#4e5d50}
+.error-page .btn{margin-top:8px}
+.theme-dark .error-page h1{color:#dce9d5}
+.theme-dark .error-page p{color:#c3d0c4}
+
+@media(max-width:991px){
+ .season-card{grid-template-columns:44px minmax(0,1fr)}
+ .season-card-actions{grid-column:2;justify-content:flex-start}
+ .season-card-actions details{flex:0 0 auto}
+ .season-edit-form{min-width:min(280px,70vw)}
+ .participating-fields-card{height:auto}
+ .user-management-card{padding:18px}
+}
+@media(max-width:760px){
+ .page-heading{align-items:flex-start}
+ .farm-management-layout,.season-management-layout{row-gap:16px}
+ .field-photo{height:96px}
+ .field-meta{gap:18px}
+ .season-card{grid-template-columns:40px minmax(0,1fr);gap:12px;padding:14px}
+ .season-symbol{width:40px;height:40px;flex-basis:40px}
+ .season-card-actions{grid-column:1/-1;justify-content:flex-start}
+ .season-card-actions .btn{flex:1 1 auto}
+ .season-edit-form{min-width:0;width:min(280px,75vw)}
+ .notification-page-heading{gap:12px}
+ .notification-page-actions{width:100%;min-width:0;flex:1 1 100%}
+ .notification-page-actions form{width:auto}
+ .notification-item{padding:15px;flex-direction:column;gap:12px}
+ .notification-item.is-unread{padding-left:12px}
+ .notification-item>form,.notification-item>form .btn{width:100%}
+ .settings-card{padding:16px}
+ .settings-option{align-items:flex-start}
+ .account-create-form{padding:12px}
+ .user-management-card{padding:14px}
+ .user-search-controls{max-width:none}
+ .error-page{margin:3vh auto;padding:24px}
+}

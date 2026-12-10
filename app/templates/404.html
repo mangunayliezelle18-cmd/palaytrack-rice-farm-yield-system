@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Page not found{% endblock %}
+{% block content %}
+<div class="empty panel error-page">
+    <span class="eyebrow">PALAYTRACK</span>
+    <h1>Page not found</h1>
+    <a class="btn btn-outline-green" href="{{ url_for('main.dashboard') }}">Return to dashboard</a>
+</div>
+{% endblock %}

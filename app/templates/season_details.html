@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}{{ season.name }} {{ season.year }}{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">SEASON DETAILS</span>
+        <h1>{{ season.name }} {{ season.year }}</h1>
+        <p>{{ season.season_type }} · Authorized harvest records</p>
+    </div>
+    <a class="btn btn-outline-green" href="{{ url_for('seasons.season_list') }}">Back to seasons</a>
+</div>
+
+<div class="dashboard-kpis season-detail-kpis row g-3 mb-4">
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-label">Participating area</div><div class="stat-value">{{ "{:,.2f}".format(total_area) }}</div><div class="stat-unit">hectares</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-label">Total production</div><div class="stat-value">{{ "{:,.2f}".format(total_production) }}</div><div class="stat-unit">kg</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-label">Weighted yield</div><div class="stat-value">{{ "{:,.2f}".format(weighted_yield) }}</div><div class="stat-unit">kg / hectare</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-label">Input costs</div><div class="stat-value">₱{{ "{:,.2f}".format(total_cost) }}</div><div class="stat-unit">PHP</div></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-4">
+        <section class="form-card participating-fields-card">
+            <h3>Participating rice fields</h3>
+            {% for farm in farms %}
+            <div class="season-farm-item">
+                <strong>{{ farm.name }}</strong>
+                <span>{{ farm.location or "Location not specified" }}</span>
+                <small>{{ "{:,.2f}".format(farm.area_hectares) }} hectares · {{ farm.farmer.full_name }}</small>
+            </div>
+            {% else %}
+            <div class="empty">No participating fields in this season.</div>
+            {% endfor %}
+        </section>
+    </div>
+    <div class="col-xl-8">
+        <section class="table-card table-responsive season-record-table">
+            <h3 class="px-3 pt-3 mb-0">Harvest records</h3>
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Rice field</th>
+                        <th>Variety</th>
+                        <th>Planting</th>
+                        <th>Harvest</th>
+                        <th class="numeric-col">Production</th>
+                        <th class="numeric-col">Yield</th>
+                        <th class="numeric-col">Input costs</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td class="fw-semibold">{{ record.farm.name }}</td>
+                        <td>{{ record.rice_variety }}</td>
+                        <td class="numeric-col">{{ record.planting_date|palay_date if record.planting_date else "Not set" }}</td>
+                        <td class="numeric-col">{{ record.harvest_date|palay_date if record.harvest_date else "Not set" }}</td>
+                        <td class="numeric-col">{{ "{:,.2f}".format(record.harvested_kg) }} kg</td>
+                        <td class="numeric-col">{{ "{:,.2f}".format(record.yield_per_hectare) }} kg/ha</td>
+                        <td class="numeric-col cost-value">₱{{ "{:,.2f}".format(record.total_cost) }}</td>
+                    </tr>
+                    {% if record.costs %}
+                    <tr>
+                        <td colspan="7" class="season-cost-detail">
+                            {% for cost in record.costs %}
+                            <span>{{ cost.category }}{% if cost.description %}: {{ cost.description }}{% endif %} — ₱{{ "{:,.2f}".format(cost.amount) }}</span>
+                            {% endfor %}
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% else %}
+                    <tr><td colspan="7" class="empty">No harvest records exist for this season.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </div>
+</div>
+{% endblock %}

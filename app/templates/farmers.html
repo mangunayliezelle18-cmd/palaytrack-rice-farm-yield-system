@@ -1,0 +1,100 @@
+
+{% extends "base.html" %}
+
+{% block title %}Farmers{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">PEOPLE BEHIND THE HARVEST</span>
+        <h1>Farmer Directory</h1>
+        <p>View farmer profiles connected to rice fields.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+
+    {% if current_user.role == 'administrator' %}
+    <div class="col-xl-4">
+        <div class="form-card">
+            <h3>Add Farmer</h3>
+
+            <form method="post" action="{{ url_for('farmers.farmer_add') }}">
+                <label class="form-label">Full Name</label>
+                <input class="form-control mb-3"
+                       name="full_name" required>
+
+                <label class="form-label">Phone</label>
+                <input class="form-control mb-3"
+                       name="phone">
+
+                <label class="form-label">Address / Barangay</label>
+                <input class="form-control mb-3"
+                       name="address">
+
+                <button type="submit" class="btn btn-green w-100">
+                    Save Farmer
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="{% if current_user.role == 'administrator' %}col-xl-8{% else %}col-12{% endif %}">
+        <div class="table-card table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Farmer</th>
+                        <th>Phone</th>
+                        <th>Address</th>
+                        <th class="numeric-col">Fields</th>
+
+                        {% if current_user.role == 'administrator' %}
+                        <th>Actions</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for f in farmers %}
+                    <tr>
+                        <td class="fw-semibold">{{ f.full_name }}</td>
+                        <td>{{ f.phone or '-' }}</td>
+                        <td>{{ f.address or '-' }}</td>
+                        <td class="numeric-col">{{ f.farms|length }}</td>
+
+                        {% if current_user.role == 'administrator' %}
+                        <td>
+                            <details>
+                                <summary class="btn btn-sm btn-outline-green">Edit</summary>
+                                <form method="post" action="{{ url_for('farmers.farmer_update', item_id=f.id) }}" class="mt-2">
+                                    <input class="form-control form-control-sm mb-2" name="full_name" value="{{ f.full_name }}" required>
+                                    <input class="form-control form-control-sm mb-2" name="phone" value="{{ f.phone or '' }}" placeholder="Phone">
+                                    <input class="form-control form-control-sm mb-2" name="address" value="{{ f.address or '' }}" placeholder="Address">
+                                    <button class="btn btn-sm btn-green" type="submit">Save</button>
+                                </form>
+                            </details>
+                            <form method="post" class="mt-2"
+                                  action="{{ url_for('farmers.farmer_delete', item_id=f.id) }}"
+                                  onsubmit="return confirm('Delete this farmer and their related fields?')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="{{ 5 if current_user.role == 'administrator' else 4 }}"
+                            class="empty">
+                            No farmers found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

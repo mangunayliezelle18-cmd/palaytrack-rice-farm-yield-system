@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}System Settings{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">ADMINISTRATION</span>
+        <h1>System Settings</h1>
+        <p>Manage application-wide information.</p>
+    </div>
+</div>
+
+<div class="settings-card system-settings-card">
+    <form method="post">
+        <h3 class="settings-section-heading">Application Information</h3>
+
+        <div class="mb-4">
+            <label class="form-label" for="app_name">Application name</label>
+            <input class="form-control" id="app_name" name="app_name"
+                   maxlength="120" value="{{ system_settings.app_name }}" required>
+        </div>
+
+        <h3 class="settings-section-heading mt-4">Organization Information</h3>
+
+        <div class="mb-3">
+            <label class="form-label" for="organization_name">Organization / Office Name</label>
+            <input class="form-control" id="organization_name" name="organization_name"
+                   maxlength="150" value="{{ system_settings.organization_name }}">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="office_address">Office Address</label>
+            <textarea class="form-control" id="office_address" name="office_address"
+                      rows="2" maxlength="500">{{ system_settings.office_address }}</textarea>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="contact_email">Contact Email</label>
+            <input class="form-control" type="email" id="contact_email" name="contact_email"
+                   maxlength="150" value="{{ system_settings.contact_email }}">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="contact_phone">Contact Number</label>
+            <input class="form-control" type="tel" id="contact_phone" name="contact_phone"
+                   maxlength="40" value="{{ system_settings.contact_phone }}">
+        </div>
+
+        <h3 class="settings-section-heading mt-4">Regional & Crop Settings</h3>
+
+        <div class="mb-3">
+            <label class="form-label" for="date_format">Date Format</label>
+            <select class="form-select" id="date_format" name="date_format">
+                <option value="YYYY-MM-DD" {% if system_settings.date_format == "YYYY-MM-DD" %}selected{% endif %}>YYYY-MM-DD</option>
+                <option value="MM/DD/YYYY" {% if system_settings.date_format == "MM/DD/YYYY" %}selected{% endif %}>MM/DD/YYYY</option>
+                <option value="DD/MM/YYYY" {% if system_settings.date_format == "DD/MM/YYYY" %}selected{% endif %}>DD/MM/YYYY</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="timezone">Time Zone</label>
+            <select class="form-select" id="timezone" name="timezone">
+                <option value="Asia/Manila" {% if system_settings.timezone == "Asia/Manila" %}selected{% endif %}>Asia/Manila (Philippines)</option>
+                <option value="UTC" {% if system_settings.timezone == "UTC" %}selected{% endif %}>UTC</option>
+                <option value="Asia/Singapore" {% if system_settings.timezone == "Asia/Singapore" %}selected{% endif %}>Asia/Singapore</option>
+            </select>
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label" for="default_crop_year">Default Crop Year</label>
+            <input class="form-control" type="number" id="default_crop_year" name="default_crop_year"
+                   min="2000" max="2100" value="{{ system_settings.default_crop_year }}" required>
+        </div>
+
+        <h3 class="settings-section-heading mt-4">System Announcement</h3>
+        <div class="mb-4">
+            <label class="form-label" for="announcement">System announcement</label>
+            <textarea class="form-control" id="announcement" name="announcement"
+                      rows="4" maxlength="2000">{{ system_settings.announcement }}</textarea>
+            <small class="settings-help">Saved as a system-wide announcement for future display.</small>
+        </div>
+
+        <button class="btn btn-green" type="submit">Save System Settings</button>
+    </form>
+</div>
+{% endblock %}

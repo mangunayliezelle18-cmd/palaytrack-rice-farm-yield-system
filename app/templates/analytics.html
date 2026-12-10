@@ -1,0 +1,44 @@
+{% extends "base.html" %}{% block title %}Analytics{% endblock %}{% block content %}
+<div class="page-heading"><div><span class="eyebrow">MEASURE THE HARVEST</span><h1>Analytics</h1><p>Actual production, yield, farm performance and input-cost analysis.</p></div></div>
+
+<div class="form-card analytics-filter-panel mb-4">
+    <form method="get" class="analytics-filter-grid">
+        <div class="analytics-filter-field"><label class="form-label" for="analytics_farm">Rice field</label><select class="form-select" id="analytics_farm" name="farm_id"><option value="">All fields</option>{% for farm in farms %}<option value="{{ farm.id }}" {% if selected_farm == farm.id|string %}selected{% endif %}>{{ farm.name }}</option>{% endfor %}</select></div>
+        <div class="analytics-filter-field"><label class="form-label" for="analytics_season">Season</label><select class="form-select" id="analytics_season" name="season_id"><option value="">All seasons</option>{% for season in seasons %}<option value="{{ season.id }}" {% if selected_season == season.id|string %}selected{% endif %}>{{ season.name }} {{ season.year }}</option>{% endfor %}</select></div>
+        <div class="analytics-filter-field"><label class="form-label" for="analytics_year">Crop year</label><input class="form-control" id="analytics_year" name="crop_year" type="number" min="2000" max="2100" value="{{ crop_year }}"></div>
+        <div class="analytics-filter-field"><label class="form-label" for="analytics_start">Harvest from</label><input class="form-control" id="analytics_start" name="start_date" type="date" value="{{ start_date }}"></div>
+        <div class="analytics-filter-field"><label class="form-label" for="analytics_end">Harvest to</label><input class="form-control" id="analytics_end" name="end_date" type="date" value="{{ end_date }}"></div>
+        <div class="analytics-actions">
+            <button class="btn btn-green btn-sm" type="submit">Apply</button>
+            <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('analytics.analytics_page') }}">Reset</a>
+        </div>
+    </form>
+</div>
+
+{% if analytics.has_data %}
+<div class="row g-3 mb-4 analytics-kpis">
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-label">Total area</div><div class="stat-value">{{ "{:,.2f}".format(analytics.total_area) }}</div><div class="stat-unit">hectares</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-label">Total production</div><div class="stat-value">{{ "{:,.2f}".format(analytics.total_production) }}</div><div class="stat-unit">kg / {{ "{:,.2f}".format(analytics.total_production_tons) }} metric tons</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-label">Weighted yield</div><div class="stat-value">{{ "{:,.2f}".format(analytics.weighted_yield) }}</div><div class="stat-unit">kg / hectare</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-label">Input cost / kilogram</div><div class="stat-value">₱{{ "{:,.2f}".format(analytics.cost_per_kilogram) }}</div><div class="stat-unit">₱{{ "{:,.2f}".format(analytics.total_cost) }} total</div></div></div>
+</div>
+
+<div class="row g-4 mb-4 analytics-chart-grid">
+    <div class="col-xl-6"><section class="chart-card"><h3>Production by season</h3>{% if chart %}<img class="chart-image" src="data:image/png;base64,{{ chart }}" alt="Bar chart comparing production by cropping season">{% else %}<div class="empty">No seasonal production data.</div>{% endif %}</section></div>
+    <div class="col-xl-6"><section class="chart-card"><h3>Production trend</h3>{% if trend_chart %}<img class="chart-image" src="data:image/png;base64,{{ trend_chart }}" alt="Production trend line chart over time with an area fill">{% else %}<div class="empty">No trend data for the selected filters.</div>{% endif %}</section></div>
+</div>
+<section class="chart-card mb-4"><h3>Farm production comparison</h3>{% if farm_chart %}<img class="chart-image" src="data:image/png;base64,{{ farm_chart }}" alt="Horizontal bar chart comparing rice field production">{% else %}<div class="empty">No farm comparison data.</div>{% endif %}</section>
+
+<div class="row g-4 analytics-performance-tables">
+    <div class="col-xl-6"><div class="table-card table-responsive"><h3 class="px-3 pt-3 mb-0">Season performance</h3><table class="table align-middle mb-0"><thead><tr><th>Season</th><th class="numeric-col">Production</th><th class="numeric-col">Yield</th><th class="numeric-col">Input cost</th><th class="numeric-col">Cost / ha</th></tr></thead><tbody>{% for item in analytics.season_summary %}<tr><td class="fw-semibold">{{ item.season }}</td><td class="numeric-col">{{ "{:,.2f}".format(item.production) }} kg</td><td class="numeric-col">{{ "{:,.2f}".format(item.yield) }} kg/ha</td><td class="numeric-col">₱{{ "{:,.2f}".format(item.cost) }}</td><td class="numeric-col">₱{{ "{:,.2f}".format(item.cost_per_hectare) }}</td></tr>{% endfor %}</tbody></table></div></div>
+    <div class="col-xl-6"><div class="table-card table-responsive"><h3 class="px-3 pt-3 mb-0">Farm performance</h3><table class="table align-middle mb-0"><thead><tr><th>Farm</th><th class="numeric-col">Area</th><th class="numeric-col">Production</th><th class="numeric-col">Yield</th><th class="numeric-col">Cost</th></tr></thead><tbody>{% for item in analytics.farm_summary %}<tr><td class="fw-semibold">{{ item.farm }}</td><td class="numeric-col">{{ "{:,.2f}".format(item.area) }} ha</td><td class="numeric-col">{{ "{:,.2f}".format(item.production) }} kg</td><td class="numeric-col">{{ "{:,.2f}".format(item.yield) }} kg/ha</td><td class="numeric-col">₱{{ "{:,.2f}".format(item.cost) }}</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+
+{% if current_user.role in ["administrator","staff"] %}
+<div class="table-card table-responsive mt-4"><h3 class="px-3 pt-3 mb-0">Farmer production</h3><table class="table align-middle mb-0"><thead><tr><th>Farmer</th><th class="numeric-col">Area</th><th class="numeric-col">Production</th><th class="numeric-col">Weighted yield</th><th class="numeric-col">Input cost</th></tr></thead><tbody>{% for item in analytics.farmer_summary %}<tr><td class="fw-semibold">{{ item.farmer }}</td><td class="numeric-col">{{ "{:,.2f}".format(item.area) }} ha</td><td class="numeric-col">{{ "{:,.2f}".format(item.production) }} kg</td><td class="numeric-col">{{ "{:,.2f}".format(item.yield) }} kg/ha</td><td class="numeric-col">₱{{ "{:,.2f}".format(item.cost) }}</td></tr>{% endfor %}</tbody></table></div>
+{% endif %}
+<div class="table-card table-responsive mt-4"><h3 class="px-3 pt-3 mb-0">Production trend</h3><table class="table align-middle mb-0"><thead><tr><th>Period</th><th class="numeric-col">Production</th></tr></thead><tbody>{% for item in analytics.trend %}<tr><td class="fw-semibold">{{ item.period }}</td><td class="numeric-col">{{ "{:,.2f}".format(item.production) }} kg</td></tr>{% endfor %}</tbody></table></div>
+{% else %}
+<div class="empty panel">No records available for the selected period or filters.</div>
+{% endif %}
+{% endblock %}
