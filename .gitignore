@@ -20,3 +20,4 @@ app/static/images/rice-field.jpg
 rice-farm-yield-system-backups/
 backups/
 *.pyc
+venv311/
