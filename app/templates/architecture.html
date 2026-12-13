@@ -70,12 +70,21 @@
                         <td>Backend services receive SQLAlchemy records and return summary values or rendered chart data.</td>
                         <td><span class="status-chip"><span class="status-dot"></span>Live</span></td>
                     </tr>
+                   
+                    
                     <tr>
                         <td><strong>Hosting / Delivery</strong></td>
-                        <td><code>run.py</code> supports local binding or production environment fallback; <code>Procfile</code> defines Gunicorn. Render URL supplied: <code>https://palaytrack-rice-farm-yield-system.onrender.com</code>. Live availability is unverified.</td>
-                        <td>Browser → host/process → Gunicorn or local Flask server → Flask application.</td>
-                        <td><span class="status-chip planned"><span class="status-dot"></span>Configured; live status unverified</span></td>
+                        <td><code>run.py</code> supports local binding or production environment fallback; <code>Procfile</code> defines Gunicorn. Deployed            on Render at <code>https://palaytrack-rice-farm-yield-system.onrender.com</code>.</td>
+                        <td>Browser → Render → Gunicorn → Flask application.</td>
+                        <td>
+                        <span class="status-chip">
+                        <span class="status-dot"></span>
+                        Live — Deployed on Render
+                        </span>
+                        </td>
                     </tr>
+
+
                     <tr>
                         <td><strong>External APIs</strong></td>
                         <td>None currently integrated.</td>
