@@ -32,9 +32,12 @@ class User(UserMixin, db.Model):
 
 @login_manager.user_loader
 def load_user(user_id):
-    user = db.session.get(User, int(user_id))
+    user = db.session.get(
+        User,
+        int(user_id),
+        populate_existing=True
+    )
     return user if user and user.is_active else None
-
 class Farmer(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     full_name = db.Column(db.String(150), nullable=False)

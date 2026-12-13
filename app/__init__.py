@@ -4,7 +4,7 @@ import click
 from dotenv import load_dotenv
 load_dotenv()
 
-from flask import Flask
+from flask import Flask, jsonify, redirect, request, url_for
 from .config import Config
 from .extensions import db, login_manager
 
@@ -37,6 +37,17 @@ def create_app(config_class=Config):
     db.init_app(app)
     login_manager.init_app(app)
     login_manager.login_view = "auth.login"
+
+    @login_manager.unauthorized_handler
+    def unauthorized():
+        if request.path.startswith("/api/"):
+            return jsonify({
+                "error": "Authentication required."
+            }), 401
+
+        return redirect(
+            url_for("auth.login", next=request.url)
+        )
 
     from . import models
     from .routes import register_blueprints

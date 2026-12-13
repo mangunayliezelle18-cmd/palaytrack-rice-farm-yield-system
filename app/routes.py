@@ -25,7 +25,9 @@ from .services.chart_service import (
 
 
 def register_blueprints(app):
-    for bp in [auth, main, farmers, farms, seasons, records, analytics, reports, notifications, settings]:
+    from .api import api as api_blueprint
+
+    for bp in [auth, main, farmers, farms, seasons, records, analytics, reports, notifications, settings, api_blueprint]:
         app.register_blueprint(bp)
 
     @app.errorhandler(403)
@@ -494,7 +496,7 @@ def season_list():
 @seasons.route("/<int:season_id>")
 @login_required
 def season_details(season_id):
-    season = Season.query.get_or_404(season_id)
+    season = db.get_or_404(Season, season_id)
     records_query = FarmRecord.query.filter_by(season_id=season.id)
     if current_user.role == "farm_owner":
         records_query = records_query.join(Farm).filter(
@@ -718,7 +720,7 @@ def record_add():
 @roles_required("administrator", "staff")
 def cost_add(item_id):
     try:
-        FarmRecord.query.get_or_404(item_id)
+        db.get_or_404(FarmRecord, item_id)
         amount = float(request.form["amount"])
 
         if not isfinite(amount) or amount < 0:
