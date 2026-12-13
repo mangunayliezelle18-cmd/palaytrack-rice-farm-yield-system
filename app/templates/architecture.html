@@ -104,24 +104,113 @@
 
     <section class="architecture-card" style="margin-top:16px" aria-labelledby="pipeline-heading">
         <h2 id="pipeline-heading">Application Request Flow</h2>
+
         <div class="architecture-flow" aria-label="Application request stages">
-            <div class="flow-node"><strong>1. Browser input</strong><span>Login, harvest forms, filters, or uploaded CSV.</span></div>
-            <div class="flow-node"><strong>2. Flask validation</strong><span>CSRF, login state, role checks, and form/date/value validation.</span></div>
-            <div class="flow-node"><strong>3. SQLAlchemy</strong><span>Scoped queries or create/update operations in SQLite.</span></div>
-            <div class="flow-node"><strong>4. Processing</strong><span>Analytics summaries, weighted yield, totals, and chart generation.</span></div>
-            <div class="flow-node"><strong>5. Response</strong><span>Jinja page, notification, CSV download, redirect, or flash message.</span></div>
+            <div class="flow-node"><strong>1. Browser input</strong><span>Login, harvest forms, filters, API requests, or uploaded CSV.</span></div>
+            <div class="flow-node"><strong>2. Flask routing</strong><span>Route handling, session authentication, role authorization, and request validation.</span></div>
+            <div class="flow-node"><strong>3. Application logic</strong><span>Business rules, record matching, analytics services, and API processing.</span></div>
+            <div class="flow-node"><strong>4. Database</strong><span>SQLAlchemy queries and database transactions for application records.</span></div>
+            <div class="flow-node"><strong>5. Response</strong><span>Rendered Jinja page, JSON response, CSV download, redirect, or flash message.</span></div>
         </div>
+
         <details>
             <summary>View Mermaid source</summary>
             <pre class="mermaid-source"><code class="language-mermaid">flowchart LR
-    A[Browser: login, harvest form, filters, or CSV] --> B[Flask route and CSRF validation]
-    B --> C[Role and session authorization]
-    C --> D[SQLAlchemy query or commit]
-    D --> E[SQLite: rice farm records and costs]
-    E --> F[Analytics and chart services]
-    F --> G[Jinja response, CSV download, or redirect]</code></pre>
+    A[Browser: pages, forms, API, or CSV] --> B[Flask routing and request validation]
+    B --> C[Authentication and role authorization]
+    C --> D[Application logic and services]
+    D --> E[SQLAlchemy database operations]
+    E --> F[Database records]
+    F --> G[HTML, JSON, CSV, or redirect response]</code></pre>
         </details>
-        <p>The repository also contains a separate modular CSV pipeline with Acquire, Validate, Clean, Process, Store, and Serve stages. This pipeline is standalone and is not invoked by the current Flask application routes. The application's analytics flow scopes records by role, then uses database queries and the analytics service to calculate totals and chart summaries.</p>
+
+        <p>PalayTrack has two separate CSV processing implementations. The website CSV Import is handled directly by the Flask <code>/import</code> route. The standalone six-stage CSV pipeline is implemented separately in the <code>pipeline/</code> package and is not directly invoked by the reviewed Flask application routes.</p>
+    </section>
+
+    <section class="architecture-grid" aria-label="CSV processing implementations">
+        <article class="architecture-card">
+            <h2>Website CSV Import Flow</h2>
+            <p><strong>Implementation:</strong> <code>csv_import()</code> in <code>app/routes.py</code></p>
+            <p><strong>Route:</strong> <code>POST /import</code> — available to Administrator and Staff.</p>
+
+            <div class="architecture-flow" aria-label="Website CSV import stages">
+                <div class="flow-node"><strong>1. Upload</strong><span>Receive CSV and decode UTF-8 with BOM support.</span></div>
+                <div class="flow-node"><strong>2. Validate</strong><span>Check required headers, values, numeric fields, and dates.</span></div>
+                <div class="flow-node"><strong>3. Match</strong><span>Find existing Farmer, Farm, and Season records.</span></div>
+                <div class="flow-node"><strong>4. Check duplicates</strong><span>Check existing database records and duplicate uploaded rows.</span></div>
+                <div class="flow-node"><strong>5. Store</strong><span>Create FarmRecord and optional InputCost entries.</span></div>
+            </div>
+
+            <details>
+                <summary>View Website CSV Import Mermaid source</summary>
+                <pre class="mermaid-source"><code class="language-mermaid">flowchart TD
+    A[Administrator or Staff uploads CSV] --> B[Read uploaded CSV]
+    B --> C[Check required headers]
+    C --> D[Read and validate rows]
+    D --> E[Match existing Farmer, Farm, and Season]
+    E --> F[Check duplicate records]
+    F --> G{Any errors?}
+    G -->|Yes| H[Cancel entire import]
+    H --> I[Flash error and redirect]
+    G -->|No| J[Prepare FarmRecord entries]
+    J --> K[Create records and optional InputCost]
+    K --> L{Database operation successful?}
+    L -->|Yes| M[Commit transaction]
+    L -->|No| N[Rollback transaction]
+    M --> O[Flash success and redirect]
+    N --> P[Flash failure and redirect]</code></pre>
+            </details>
+
+            <p><strong>Database matching:</strong> The import requires exactly one matching Farmer, a Farm belonging to that Farmer, and a Season matching the supplied name and year. It does not create missing Farmer, Farm, or Season records.</p>
+
+            <p><strong>All-or-nothing behavior:</strong> If any row fails validation, matching, or duplicate checks, the entire import is cancelled before prepared records are inserted. Successful imports create an optional InputCost only when the imported cost is greater than zero.</p>
+
+            <p><strong>Important:</strong> Location and Area (ha) are required CSV headers, but their values are not used by the reviewed website import function when preparing database records.</p>
+        </article>
+
+        <article class="architecture-card">
+            <h2>Standalone CSV Processing Pipeline</h2>
+            <p><strong>Implementation:</strong> Separate Python package in <code>pipeline/</code>.</p>
+            <p><strong>Entry point:</strong> <code>run_pipeline(file_storage, farm_area_resolver)</code></p>
+
+            <div class="architecture-flow" aria-label="Standalone CSV pipeline stages">
+                <div class="flow-node"><strong>1. Acquire</strong><span>Read the uploaded CSV file and extract headers and rows.</span></div>
+                <div class="flow-node"><strong>2. Validate</strong><span>Check headers, required fields, numeric values, and dates.</span></div>
+                <div class="flow-node"><strong>3. Clean</strong><span>Trim text and detect duplicate rows.</span></div>
+                <div class="flow-node"><strong>4. Process</strong><span>Resolve farm area and calculate yield and cost per hectare.</span></div>
+                <div class="flow-node"><strong>5. Store</strong><span>Match database records and save valid harvest records.</span></div>
+                <div class="flow-node"><strong>6. Serve</strong><span>Build a pipeline execution summary.</span></div>
+            </div>
+
+            <details>
+                <summary>View Standalone Pipeline Mermaid source</summary>
+                <pre class="mermaid-source"><code class="language-mermaid">flowchart TD
+    A[Uploaded CSV File] --> B[Acquire]
+    B --> C[Validate]
+    C --> D[Clean]
+    D --> E[Process]
+    E --> F[Store]
+    F --> G[Serve Pipeline Summary]
+    G --> H[Return Pipeline Result]
+    B -. Error .-> X[PipelineRunError]
+    C -. Error .-> X
+    D -. Error .-> X
+    E -. Error .-> X
+    F -. Storage Exception .-> X</code></pre>
+            </details>
+
+            <p><strong>Processing formulas:</strong></p>
+            <ul>
+                <li>Yield (kg/ha) = Harvest (kg) / Farm Area (ha)</li>
+                <li>Cost per hectare (PHP) = Input Cost (PHP) / Farm Area (ha)</li>
+            </ul>
+
+            <p>Calculated values are rounded to two decimal places. The pipeline matches existing Farmer, Farm, and Season records; it does not create missing reference records. Storage is cancelled when rejected rows exist or no valid processed rows are available.</p>
+
+            <p><strong>Serve stage:</strong> Builds a summary of stage statuses, record counts, rejected rows, execution durations, and overall status. It does not serve HTTP requests or generate visualizations.</p>
+
+            <p><strong>Integration status:</strong> The standalone package is separate from the website CSV import. No direct invocation of <code>run_pipeline()</code> was found in the reviewed Flask application Python files.</p>
+        </article>
     </section>
 
     <section class="architecture-grid" aria-label="Runtime flows">
