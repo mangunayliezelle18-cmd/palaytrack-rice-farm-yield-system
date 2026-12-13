@@ -18,12 +18,12 @@
 <body>
 <main>
     <h1>PalayTrack System Architecture</h1>
-    <p>This document describes components confirmed in the existing Flask project. It does not claim that public deployment or external integrations exist.</p>
+    <p>This document describes components confirmed in the existing Flask project. A project deployment URL has been supplied, but successful live deployment and end-to-end availability are not claimed without verification. No external application API integration is claimed.</p>
     <p><strong>Status legend:</strong>
         <span class="status">Live</span>
         <span class="status">Inactive</span>
         <span class="status">Simulated</span>
-        <span class="status">Planned</span>
+        <span class="status">Unverified</span>
     </p>
 
     <section>
@@ -33,9 +33,9 @@
             <tbody>
                 <tr><td>Users and roles</td><td>Administrator, Staff, and Farm Owner. Farm Owner queries are scoped to the linked farmer and farms.</td><td>Live</td></tr>
                 <tr><td>Frontend</td><td>Jinja templates, Bootstrap 5, shared CSS, static images, inline SVG icons</td><td>Live</td></tr>
-                <tr><td>Backend</td><td>Flask blueprints and routes in <code>app/routes.py</code>; analytics and chart services</td><td>Live</td></tr>
-                <tr><td>Data</td><td>SQLite and SQLAlchemy models: User, Farmer, Farm, Season, FarmRecord, InputCost, Notification, UserPreference, SystemSetting</td><td>Live</td></tr>
-                <tr><td>Hosting</td><td>Local Flask server or Gunicorn through <code>Procfile</code>; no verified public deployment</td><td>Planned</td></tr>
+                <tr><td>Backend</td><td>Flask application factory, route blueprints, the REST/JSON API blueprint in <code>app/api.py</code>, authentication, analytics, and chart services</td><td>Live</td></tr>
+                <tr><td>Data</td><td>SQLAlchemy models: User, Farmer, Farm, Season, FarmRecord, InputCost, Notification, UserPreference, and SystemSetting. SQLite is the default; PostgreSQL is supported when <code>DATABASE_URL</code> is configured.</td><td>Live</td></tr>
+                <tr><td>Hosting</td><td>Local Flask server or Gunicorn through <code>Procfile</code>. Render URL supplied: <code>https://palaytrack-rice-farm-yield-system.onrender.com</code>; live availability is unverified.</td><td>Configured; live status unverified</td></tr>
                 <tr><td>External APIs</td><td>None integrated</td><td>Inactive</td></tr>
                 <tr><td>Payment integration</td><td>No payment provider or payment workflow exists</td><td>Inactive</td></tr>
             </tbody>
@@ -46,10 +46,10 @@
         <h2>Build and Deployment Pipeline</h2>
         <ol>
             <li><strong>Local development:</strong> Live locally through <code>python run.py</code> or the configured virtual environment. The development configuration enables debug only for <code>ENVIRONMENT=development</code>.</li>
-            <li><strong>Source repository:</strong> Partial — GitHub repository <code>https://github.com/mangunayliezelle18-cmd/palaytrack-rice-farm-yield-system</code> exists, but the local workspace has no Git repository or remote configured.</li>
-            <li><strong>Hosting/build platform:</strong> Planned — <code>Procfile</code> specifies Gunicorn, but no free provider, database, build, account, or deployment has been verified.</li>
-            <li><strong>Live URL:</strong> Not available; not claimed or fabricated.</li>
-            <li><strong>Database persistence:</strong> Required before deployment. SQLite must use provider-provided persistent storage; ephemeral container storage is not sufficient.</li>
+            <li><strong>Source repository:</strong> GitHub repository and local Git working copy are configured. The project repository is <code>https://github.com/mangunayliezelle18-cmd/palaytrack-rice-farm-yield-system</code>.</li>
+            <li><strong>Hosting/build platform:</strong> Configured — <code>Procfile</code> specifies Gunicorn and a Render service URL has been supplied. Successful deployment and current service availability remain unverified.</li>
+            <li><strong>Project URL:</strong> <code>https://palaytrack-rice-farm-yield-system.onrender.com</code> was supplied for the project. Verify the service is live before relying on it.</li>
+            <li><strong>Database persistence:</strong> The application supports PostgreSQL through <code>DATABASE_URL</code>. Confirm the production database configuration, persistent storage, and backup policy in the hosting environment.</li>
         </ol>
     </section>
 
@@ -58,21 +58,21 @@
         <table>
             <thead><tr><th>Component</th><th>Actual status</th><th>Evidence</th></tr></thead>
             <tbody>
-                <tr><td>REST/JSON API</td><td>Inactive / not implemented</td><td><code>app/routes.py</code> exposes server-rendered HTML routes and CSV responses; no JSON endpoint or OpenAPI specification exists.</td></tr>
+                <tr><td>REST/JSON API</td><td>Implemented</td><td><code>app/api.py</code> registers the <code>/api</code> blueprint. Implemented endpoints include GET <code>/api/records</code>, GET <code>/api/records/&lt;record_id&gt;</code>, POST <code>/api/records</code>, and PUT <code>/api/records/&lt;record_id&gt;</code>. They use session authentication, role restrictions, JSON validation, and Farm Owner data scoping.</td></tr>
                 <tr><td>External application APIs</td><td>Inactive / not integrated</td><td>No external API client or credentials are implemented in the application source.</td></tr>
                 <tr><td>Payment integration</td><td>Inactive / not implemented</td><td>No payment provider or payment workflow exists.</td></tr>
-                <tr><td>Database migration to hosted PostgreSQL</td><td>Planned / approval required</td><td>The working database is SQLite. No production migration has been prepared or approved.</td></tr>
+                <tr><td>PostgreSQL configuration</td><td>Supported; production status unverified</td><td>The application accepts <code>DATABASE_URL</code> and defaults to SQLite when it is not configured. The actual production database connection has not been verified here.</td></tr>
             </tbody>
         </table>
     </section>
 
     <section>
-        <h2>Mermaid Processing Pipeline</h2>
+        <h2>Application Request and Data Flow</h2>
         <pre class="mermaid"><code>flowchart LR
     A[Browser: login, harvest form, filters, or CSV] --> B[Flask route and CSRF validation]
     B --> C[Role and session authorization]
     C --> D[SQLAlchemy query or commit]
-    D --> E[SQLite: rice farm records and costs]
+    D --> E[SQLite by default / PostgreSQL when DATABASE_URL is configured]
     E --> F[Analytics and chart services]
     F --> G[Jinja response, CSV download, or redirect]</code></pre>
     </section>

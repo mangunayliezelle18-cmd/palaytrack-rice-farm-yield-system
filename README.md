@@ -71,7 +71,7 @@ flowchart TD
     U[Browser / User] --> T[Jinja templates and frontend assets]
     T --> R[Flask routes and API blueprint]
     R --> A[Authentication, role checks, CSRF and validation]
-    A --> S[Application services and pipeline modules]
+    A --> S[Application services]
     S --> O[SQLAlchemy ORM]
     O --> D[(SQLite locally / PostgreSQL when DATABASE_URL is configured)]
     S --> V[HTML, CSV or JSON response]
@@ -93,7 +93,7 @@ The repository contains a modular CSV-processing pipeline in `pipeline/`. The st
 | Store | `pipeline/store.py` | Validate related objects and persist prepared records transactionally. |
 | Serve | `pipeline/serve.py` | Build a stage summary with status and record counts. |
 
-The runner records per-stage results, including record counts and errors. The pipeline modules are present in the repository; a separate deployed Pipeline monitoring page is not documented as available in this project copy.
+The runner records per-stage results, including record counts and errors. This is a separately runnable CSV-processing pipeline; the current application routes do not directly invoke pipeline/run.py. A separate deployed Pipeline monitoring page is not documented as available in this project copy.
 
 ```mermaid
 flowchart LR
