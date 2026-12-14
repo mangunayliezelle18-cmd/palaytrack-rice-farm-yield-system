@@ -1,3 +1,7 @@
+4 BSIT - C
+Palma, Liezelle
+Flores, Jenny
+Pridas, Jubelle Kate
 # PalayTrack — Rice Farm Yield Management System
 
 PalayTrack is a Flask-based web application for managing rice farmers, farms, cropping seasons, harvest records, input costs, notifications, user settings, and farm-production analytics.
