@@ -1,0 +1,20 @@
+{
+  "package": "PalayTrack Complete Submission",
+  "built_at_utc": "2026-12-18T02:18:32Z",
+  "project_root": "PalayTrack/",
+  "database_included": false,
+  "screenshots": {
+    "old": [
+      "old-login.webp",
+      "old-dashboard.webp",
+      "old-analytics.webp"
+    ],
+    "current": [
+      "current-login.webp",
+      "current-dashboard.webp",
+      "current-analytics.webp"
+    ],
+    "current_rice_fields_screenshot_included": false
+  },
+  "tests_note": "The project owner previously ran 68 passed / 0 failed after the two compatibility template fixes. Re-run pytest after extracting this package and restoring the database."
+}

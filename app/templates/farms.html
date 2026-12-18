@@ -37,11 +37,20 @@
 
     <div class="{% if current_user.role == 'administrator' %}col-xl-8{% else %}col-12{% endif %}">
         <div class="row g-3 farm-card-grid">
+            {% set field_photos = [
+                'dashboard-rice-paddies.jpeg',
+                'dashboard-healthy-rice.jpeg',
+                'dashboard-golden-rice.jpg',
+                'dashboard-cropping-season.jpeg',
+                'dashboard-farm-area.webp',
+                'rice-field.jpg'
+            ] %}
             {% for f in farms %}
             <div class="col-md-6">
                 <article class="field-card">
-                    <img class="field-photo" src="{{ url_for('static', filename='images/dashboard-farm-area.webp') }}"
-                         alt="Aerial view of rice terraces">
+                    {% set photo_name = field_photos[loop.index0 % (field_photos|length)] %}
+                    <img class="field-photo" src="{{ url_for('static', filename='images/' ~ photo_name) }}"
+                         alt="Rice field landscape for {{ f.name }}" loading="lazy">
                     <span class="field-tag">RICE FIELD</span>
                     <h3>{{ f.name }}</h3>
                     <p class="field-location">{{ f.location or 'Location not specified' }}</p>

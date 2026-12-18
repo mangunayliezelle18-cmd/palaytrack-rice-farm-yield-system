@@ -48,6 +48,26 @@ def test_architecture_page_loads_for_authenticated_roles(app, client):
         assert "System Architecture" in html
         assert "Actual Processing Pipeline" in html
         assert "AI Slop vs. Engineered" in html
+        image_paths = [
+            "/static/images/evidence/old/old-login.webp",
+            "/static/images/evidence/old/old-dashboard.webp",
+            "/static/images/evidence/old/old-analytics.webp",
+            "/static/images/evidence/current/current-login.webp",
+            "/static/images/evidence/current/current-dashboard.webp",
+            "/static/images/evidence/current/current-analytics.webp",
+        ]
+        for image_path in image_paths:
+            assert image_path in html, f"Missing image reference: {image_path}"
+            image_response = client.get(image_path)
+            assert image_response.status_code == 200, (
+                f"Image failed to load: {image_path}"
+            )
+            image_bytes = image_response.data
+            assert (
+                len(image_bytes) >= 12
+                and image_bytes[:4] == b"RIFF"
+                and image_bytes[8:12] == b"WEBP"
+            ), f"Invalid WebP image data: {image_path}"
         client.post("/logout", data={"csrf_token": csrf_token})
 
 def test_dashboard_loads_after_login(logged_client):
@@ -1160,3 +1180,190 @@ def test_cost_add_rejects_nonfinite_amount(app, client):
     assert response.status_code == 302
     with app.app_context():
         assert InputCost.query.count() == 0
+
+
+def test_csv_import_creates_missing_related_entities_and_accepts_semicolon_and_local_dates(app, client):
+    import io
+    from app.extensions import db
+    from app.models import User, Farmer, Farm, Season, FarmRecord, InputCost
+
+    with app.app_context():
+        admin = User(username="import-create-admin", role="administrator")
+        admin.set_password("password123")
+        db.session.add(admin)
+        db.session.commit()
+
+    client.get("/login")
+    with client.session_transaction() as session:
+        csrf_token = session["_csrf_token"]
+    client.post("/login", data={
+        "username": "import-create-admin", "password": "password123",
+        "csrf_token": csrf_token,
+    })
+
+    content = (
+        "\ufeffFarmer;Farm;Location;Area (ha);Season;Year;Rice variety;"
+        "Planting date;Harvest date;Harvest (kg);Input cost (PHP)\n"
+        "New Farmer;North Field;San Isidro;2.5;Dry Season;2026;NSIC Rc 222;"
+        "15/06/2026;10/10/2026;12,500;35,000\n"
+    ).encode("utf-8")
+    response = client.post(
+        "/reports/import",
+        data={"csrf_token": csrf_token, "file": (io.BytesIO(content), "new-records.csv")},
+        content_type="multipart/form-data",
+        follow_redirects=True,
+    )
+    assert "Successfully imported 1 harvest record" in response.get_data(as_text=True)
+    with app.app_context():
+        farmer = Farmer.query.filter_by(full_name="New Farmer").one()
+        farm = Farm.query.filter_by(name="North Field", farmer_id=farmer.id).one()
+        season = Season.query.filter_by(name="Dry Season", year=2026).one()
+        record = FarmRecord.query.filter_by(farm_id=farm.id, season_id=season.id).one()
+        assert record.rice_variety == "NSIC Rc 222"
+        assert record.harvested_kg == 12500
+        assert record.planting_date.isoformat() == "2026-06-15"
+        assert record.harvest_date.isoformat() == "2026-10-10"
+        assert InputCost.query.filter_by(record_id=record.id).one().amount == 35000
+
+
+def test_export_format_selector_endpoints_return_expected_formats(app, client):
+    from app.extensions import db
+    from app.models import User
+
+    with app.app_context():
+        admin = User(username="export-format-admin", role="administrator")
+        admin.set_password("password123")
+        db.session.add(admin)
+        db.session.commit()
+
+    client.get("/login")
+    with client.session_transaction() as session:
+        csrf_token = session["_csrf_token"]
+    client.post("/login", data={
+        "username": "export-format-admin", "password": "password123",
+        "csrf_token": csrf_token,
+    })
+
+    csv_response = client.get("/reports/export?format=csv")
+    xlsx_response = client.get("/reports/export?format=xlsx")
+    json_response = client.get("/reports/export?format=json")
+    print_response = client.get("/reports/export?format=print")
+    pdf_response = client.get("/reports/export?format=pdf")
+    legacy_response = client.get("/reports/csv")
+    assert csv_response.mimetype == "text/csv"
+    assert xlsx_response.mimetype == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    assert json_response.mimetype == "application/json"
+    assert b"Print / Save as PDF" in print_response.data
+    assert pdf_response.mimetype == "application/pdf"
+    assert pdf_response.data.startswith(b"%PDF")
+    assert legacy_response.mimetype == "text/csv"
+
+
+def test_analytics_includes_rice_variety_breakdowns(app):
+    from app.extensions import db
+    from app.models import Farmer, Farm, Season, FarmRecord
+    from app.services.analytics_service import build_analytics
+
+    with app.app_context():
+        farmer = Farmer(full_name="Variety Analytics Farmer")
+        db.session.add(farmer)
+        db.session.flush()
+        farm = Farm(name="Variety Analytics Field", area_hectares=2, farmer_id=farmer.id)
+        season = Season(name="Wet Season", year=2026)
+        db.session.add_all([farm, season])
+        db.session.flush()
+        db.session.add_all([
+            FarmRecord(farm_id=farm.id, season_id=season.id, rice_variety="NSIC Rc 222", harvested_kg=6000),
+            FarmRecord(farm_id=farm.id, season_id=season.id, rice_variety="NSIC Rc 160", harvested_kg=4000),
+        ])
+        db.session.commit()
+        analytics = build_analytics()
+        assert {item["variety"] for item in analytics["variety_summary"]} == {"NSIC Rc 222", "NSIC Rc 160"}
+        assert len(analytics["season_variety_summary"]) == 2
+        assert len(analytics["farm_variety_summary"]) == 2
+        assert len(analytics["trend_by_variety"]) == 2
+
+
+def test_xlsx_import_accepts_excel_workbook_and_creates_related_records(app, client):
+    import io
+    from datetime import datetime
+    from openpyxl import Workbook
+    from app.extensions import db
+    from app.models import User, Farmer, Farm, Season, FarmRecord
+
+    with app.app_context():
+        admin = User(username="xlsx-import-admin", role="administrator")
+        admin.set_password("password123")
+        db.session.add(admin)
+        db.session.commit()
+
+    client.get("/login")
+    with client.session_transaction() as session:
+        csrf_token = session["_csrf_token"]
+    client.post("/login", data={
+        "username": "xlsx-import-admin", "password": "password123",
+        "csrf_token": csrf_token,
+    })
+
+    workbook = Workbook()
+    sheet = workbook.active
+    sheet.append([
+        "Farmer", "Farm", "Location", "Area (ha)", "Season", "Year",
+        "Rice variety", "Planting date", "Harvest date", "Harvest (kg)",
+        "Input cost (PHP)",
+    ])
+    sheet.append([
+        "Excel Farmer", "Excel Field", "San Manuel", 1.75, "Wet Season", 2026,
+        "NSIC Rc 160", datetime(2026, 6, 1), datetime(2026, 10, 1), 8250, 18500,
+    ])
+    output = io.BytesIO()
+    workbook.save(output)
+    response = client.post(
+        "/reports/import",
+        data={"csrf_token": csrf_token, "file": (io.BytesIO(output.getvalue()), "records.xlsx")},
+        content_type="multipart/form-data",
+        follow_redirects=True,
+    )
+    assert "Successfully imported 1 harvest record" in response.get_data(as_text=True)
+    with app.app_context():
+        farmer = Farmer.query.filter_by(full_name="Excel Farmer").one()
+        farm = Farm.query.filter_by(name="Excel Field", farmer_id=farmer.id).one()
+        season = Season.query.filter_by(name="Wet Season", year=2026).one()
+        record = FarmRecord.query.filter_by(farm_id=farm.id, season_id=season.id).one()
+        assert record.rice_variety == "NSIC Rc 160"
+        assert record.harvested_kg == 8250
+
+
+def test_csv_import_accepts_comma_grouped_numbers_in_comma_delimited_rows(app, client):
+    import io
+    from app.extensions import db
+    from app.models import User, FarmRecord
+
+    with app.app_context():
+        admin = User(username="grouped-number-import-admin", role="administrator")
+        admin.set_password("password123")
+        db.session.add(admin)
+        db.session.commit()
+
+    client.get("/login")
+    with client.session_transaction() as session:
+        csrf_token = session["_csrf_token"]
+    client.post("/login", data={
+        "username": "grouped-number-import-admin", "password": "password123",
+        "csrf_token": csrf_token,
+    })
+    content = (
+        "Farmer,Farm,Location,Area (ha),Season,Year,Rice variety,Planting date,Harvest date,Harvest (kg),Input cost (PHP)\n"
+        "Grouped Farmer,Grouped Field,Tarlac,2.5,Dry Season,2026,NSIC Rc 222,2026-06-15,2026-10-10,12,500,35,000\n"
+    ).encode("utf-8")
+    response = client.post(
+        "/reports/import",
+        data={"csrf_token": csrf_token, "file": (io.BytesIO(content), "grouped.csv")},
+        content_type="multipart/form-data",
+        follow_redirects=True,
+    )
+    assert "Successfully imported 1 harvest record" in response.get_data(as_text=True)
+    with app.app_context():
+        record = FarmRecord.query.one()
+        assert record.harvested_kg == 12500
+        assert round(record.total_cost, 2) == 35000

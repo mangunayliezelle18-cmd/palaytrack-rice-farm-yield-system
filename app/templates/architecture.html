@@ -1,287 +1,185 @@
 {% extends "base.html" %}
 {% block title %}System Architecture{% endblock %}
 {% block content %}
-<div class="architecture-page">
+<div class="architecture-page arch-rebuilt">
     <div class="page-heading">
         <div>
-            <div class="eyebrow">PALAYTRACK DOCUMENTATION</div>
+            <span class="eyebrow">PALAYTRACK TECHNICAL OVERVIEW</span>
             <h1>System Architecture</h1>
-            <p>Actual application components, data flows, permissions, and deployment configuration.</p>
+            <p>How the current PalayTrack web application, data layer, analytics, reporting, and standalone CSV pipeline work together.</p>
         </div>
     </div>
 
-    <section aria-label="Status legend" class="architecture-status">
-        <span class="status-chip"><span class="status-dot"></span>Live — implemented and available</span>
-        <span class="status-chip inactive"><span class="status-dot"></span>Inactive — not currently active</span>
-        <span class="status-chip simulated"><span class="status-dot"></span>Simulated — illustrative only</span>
-        <span class="status-chip planned"><span class="status-dot"></span>Unverified — configured, but live operation not confirmed</span>
-    </section>
-
-    <section class="architecture-grid" aria-label="System overview">
-        <article class="architecture-card">
-            <h2>System Overview</h2>
-            <p><strong>PalayTrack</strong> is a role-aware rice farm yield management application for farmers, rice fields, cropping seasons, harvest records, input costs, notifications, and production analytics.</p>
-            <p>The application is implemented with Flask and Jinja templates. It currently has no external application API integrations.</p>
-        </article>
-        <article class="architecture-card">
-            <h2>Actual Roles</h2>
-            <ul>
-                <li><strong>Administrator:</strong> full management and account administration.</li>
-                <li><strong>Staff:</strong> management operations except administrator-only account and delete actions.</li>
-                <li><strong>Farm Owner:</strong> data scoped to the linked farmer and its farms.</li>
-            </ul>
-        </article>
-        <article class="architecture-card">
-            <h2>Authentication Status</h2>
-            <p><strong>Live:</strong> Flask-Login, Werkzeug password hashing, CSRF protection, session invalidation, and role checks.</p>
-            <p><strong>Inactive:</strong> external identity providers and third-party authentication.</p>
-        </article>
-    </section>
-
-    <section class="architecture-card" aria-labelledby="layers-heading">
-        <h2 id="layers-heading">Application Layers</h2>
-        <div class="architecture-table-wrap">
-            <table class="architecture-table">
-                <thead>
-                    <tr><th>Layer</th><th>Actual components</th><th>Communication</th><th>Status</th></tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><strong>Frontend</strong></td>
-                        <td>Jinja HTML templates, Bootstrap 5, shared CSS, locally stored static images, inline SVG icons, and browser form posts.</td>
-                        <td>Requests Flask routes through URLs and posts form/CSRF data.</td>
-                        <td><span class="status-chip"><span class="status-dot"></span>Live</span></td>
-                    </tr>
-                    <tr>
-                        <td><strong>Backend</strong></td>
-                        <td>Flask route blueprints, the REST/JSON API blueprint in <code>app/api.py</code>, Flask-Login, analytics service, chart service, and CSV import/export routes.</td>
-                        <td>Validates requests, applies role visibility, calls SQLAlchemy, and renders Jinja responses.</td>
-                        <td><span class="status-chip"><span class="status-dot"></span>Live</span></td>
-                    </tr>
-                    <tr>
-                        <td><strong>Data</strong></td>
-                        <td>Flask-SQLAlchemy and SQLAlchemy models for User, Farmer, Farm, Season, FarmRecord, InputCost, Notification, UserPreference, and SystemSetting. SQLite is the default; PostgreSQL is supported through <code>DATABASE_URL</code>.</td>
-                        <td>SQLAlchemy sessions read and commit application data.</td>
-                        <td><span class="status-chip"><span class="status-dot"></span>Live</span></td>
-                    </tr>
-                    <tr>
-                        <td><strong>Processing</strong></td>
-                        <td>Pandas and Matplotlib support analytics data and chart images. Application CSV import/export uses Python's standard <code>csv</code> module. A separate modular CSV pipeline is also present in the repository.</td>
-                        <td>Backend services receive SQLAlchemy records and return summary values or rendered chart data.</td>
-                        <td><span class="status-chip"><span class="status-dot"></span>Live</span></td>
-                    </tr>
-                   
-                    
-                    <tr>
-                        <td><strong>Hosting / Delivery</strong></td>
-                        <td><code>run.py</code> supports local binding or production environment fallback; <code>Procfile</code> defines Gunicorn. Deployed            on Render at <code>https://palaytrack-rice-farm-yield-system.onrender.com</code>.</td>
-                        <td>Browser → Render → Gunicorn → Flask application.</td>
-                        <td>
-                        <span class="status-chip">
-                        <span class="status-dot"></span>
-                        Live — Deployed on Render
-                        </span>
-                        </td>
-                    </tr>
-
-
-                    <tr>
-                        <td><strong>External APIs</strong></td>
-                        <td>None currently integrated.</td>
-                        <td>No external application API call exists in the inspected source.</td>
-                        <td><span class="status-chip inactive"><span class="status-dot"></span>Inactive</span></td>
-                    </tr>
-                    <tr>
-                            <td><strong>REST/JSON API</strong></td>
-                            <td>REST/JSON endpoints registered through <code>app/api.py</code>.</td>
-                            <td>GET <code>/api/records</code>, GET <code>/api/records/&lt;record_id&gt;</code>, POST <code>/api/records</code>, and PUT <code>/api/records/&lt;record_id&gt;</code>. Session authentication, role restrictions, JSON validation, and Farm Owner scoping are applied.</td>
-                            <td><span class="status-chip"><span class="status-dot"></span>Live — implemented</span></td>
-                        </tr>
-                </tbody>
-            </table>
+    <section class="arch-intro-panel">
+        <div>
+            <span class="arch-kicker">CURRENT IMPLEMENTATION</span>
+            <h2>A role-based rice farm management system</h2>
+            <p>PalayTrack is a Flask application for managing farmer profiles, rice fields, cropping seasons, harvest records, input costs, notifications, user settings, and production analytics. The browser application and the standalone CSV pipeline are separate execution paths.</p>
+        </div>
+        <div class="arch-role-list" aria-label="Supported user roles">
+            <span>Administrator</span><span>Staff</span><span>Farm Owner</span>
         </div>
     </section>
 
-    <section class="architecture-card" style="margin-top:16px" aria-labelledby="pipeline-heading">
-        <h2 id="pipeline-heading">Application Request Flow</h2>
-
-        <div class="architecture-flow" aria-label="Application request stages">
-            <div class="flow-node"><strong>1. Browser input</strong><span>Login, harvest forms, filters, API requests, or uploaded CSV.</span></div>
-            <div class="flow-node"><strong>2. Flask routing</strong><span>Route handling, session authentication, role authorization, and request validation.</span></div>
-            <div class="flow-node"><strong>3. Application logic</strong><span>Business rules, record matching, analytics services, and API processing.</span></div>
-            <div class="flow-node"><strong>4. Database</strong><span>SQLAlchemy queries and database transactions for application records.</span></div>
-            <div class="flow-node"><strong>5. Response</strong><span>Rendered Jinja page, JSON response, CSV download, redirect, or flash message.</span></div>
+    <section class="arch-section" aria-labelledby="arch-main-flow">
+        <div class="arch-section-heading"><span>01</span><div><h2 id="arch-main-flow">Full PalayTrack System Flow</h2><p>Typical browser requests pass through Flask routes and services before the database is read or updated.</p></div></div>
+        <div class="arch-main-flow-scroll" role="region" aria-label="Full PalayTrack system flow diagram" tabindex="0">
+          <div class="arch-main-flow">
+            <article class="arch-flow-node"><span class="arch-node-index">1</span><h3>Users</h3><p>Administrator<br>Staff<br>Farm Owner</p></article>
+            <div class="arch-flow-arrow" aria-hidden="true">→</div>
+            <article class="arch-flow-node"><span class="arch-node-index">2</span><h3>Web interface</h3><p>Jinja templates, Bootstrap-based layouts, forms, filters, tables, and static assets.</p></article>
+            <div class="arch-flow-arrow" aria-hidden="true">→</div>
+            <article class="arch-flow-node"><span class="arch-node-index">3</span><h3>Flask application</h3><p>Application factory, authentication, CSRF checks, role-based routes, and REST/JSON API.</p></article>
+            <div class="arch-flow-arrow" aria-hidden="true">→</div>
+            <article class="arch-flow-node"><span class="arch-node-index">4</span><h3>Application services</h3><p>Farmer, Farm, Season, and Harvest workflows; input costs; variety analytics; charts; import and export reporting.</p></article>
+            <div class="arch-flow-arrow" aria-hidden="true">→</div>
+            <article class="arch-flow-node arch-flow-node-data"><span class="arch-node-index">5</span><h3>Database layer</h3><p>SQLAlchemy ORM<br>SQLite by default<br>PostgreSQL through <code>DATABASE_URL</code></p></article>
+          </div>
         </div>
-
-        <details>
-            <summary>View Mermaid source</summary>
-            <pre class="mermaid-source"><code class="language-mermaid">flowchart LR
-    A[Browser: pages, forms, API, or CSV] --> B[Flask routing and request validation]
-    B --> C[Authentication and role authorization]
-    C --> D[Application logic and services]
-    D --> E[SQLAlchemy database operations]
-    E --> F[Database records]
-    F --> G[HTML, JSON, CSV, or redirect response]</code></pre>
-        </details>
-
-        <p>PalayTrack has two separate CSV processing implementations. The website CSV Import is handled directly by the Flask <code>/import</code> route. The standalone six-stage CSV pipeline is implemented separately in the <code>pipeline/</code> package and is not directly invoked by the reviewed Flask application routes.</p>
+        <div class="arch-flow-note"><strong>Request and response:</strong> Flask returns a rendered page, JSON response, file download, print-ready report, redirect, or validation message to the browser. The standalone CSV pipeline is a separate execution path and is not called by the website import route.</div>
     </section>
 
-    <section class="architecture-grid" aria-label="CSV processing implementations">
-        <article class="architecture-card">
-            <h2>Website CSV Import Flow</h2>
-            <p><strong>Implementation:</strong> <code>csv_import()</code> in <code>app/routes.py</code></p>
-            <p><strong>Route:</strong> <code>POST /import</code> — available to Administrator and Staff.</p>
-
-            <div class="architecture-flow" aria-label="Website CSV import stages">
-                <div class="flow-node"><strong>1. Upload</strong><span>Receive CSV and decode UTF-8 with BOM support.</span></div>
-                <div class="flow-node"><strong>2. Validate</strong><span>Check required headers, values, numeric fields, and dates.</span></div>
-                <div class="flow-node"><strong>3. Match</strong><span>Find existing Farmer, Farm, and Season records.</span></div>
-                <div class="flow-node"><strong>4. Check duplicates</strong><span>Check existing database records and duplicate uploaded rows.</span></div>
-                <div class="flow-node"><strong>5. Store</strong><span>Create FarmRecord and optional InputCost entries.</span></div>
+    <section class="arch-section arch-comparison-section" aria-labelledby="arch-baseline-comparison">
+        <div class="arch-section-heading"><span>02</span><div><h2 id="arch-baseline-comparison">AI Slop vs. Engineered: Initial Version and Current PalayTrack</h2><p>Visual and implementation comparison based on the earlier project archive and the current source code.</p></div></div>
+        <div class="arch-flow-note arch-provenance-note"><strong>Comparison basis:</strong> The project owner designates the uploaded <code>rice-farm-yield-system.zip</code> as the AI Slop / Initial Version for this presentation. The table compares observable source-code and feature differences. The older archive itself does not contain prompt history or independent authorship records, so its authorship is not independently verified by the files.</div>
+        <div class="arch-evidence-grid">
+            <div class="arch-evidence-panel arch-evidence-old">
+                <h3>AI Slop / Initial Version</h3>
+                <p>Actual screenshots from the earlier project version.</p>
+                <figure class="arch-evidence-figure"><img src="{{ url_for('static', filename='images/evidence/old/old-login.webp') }}" alt="Earlier project login interface" loading="lazy"><figcaption>Login interface — Initial version</figcaption></figure>
+                <figure class="arch-evidence-figure"><img src="{{ url_for('static', filename='images/evidence/old/old-dashboard.webp') }}" alt="Earlier project dashboard" loading="lazy"><figcaption>Dashboard — Initial version</figcaption></figure>
+                <figure class="arch-evidence-figure"><img src="{{ url_for('static', filename='images/evidence/old/old-analytics.webp') }}" alt="Earlier project analytics page" loading="lazy"><figcaption>Analytics — Initial version</figcaption></figure>
             </div>
-
-            <details>
-                <summary>View Website CSV Import Mermaid source</summary>
-                <pre class="mermaid-source"><code class="language-mermaid">flowchart TD
-    A[Administrator or Staff uploads CSV] --> B[Read uploaded CSV]
-    B --> C[Check required headers]
-    C --> D[Read and validate rows]
-    D --> E[Match existing Farmer, Farm, and Season]
-    E --> F[Check duplicate records]
-    F --> G{Any errors?}
-    G -->|Yes| H[Cancel entire import]
-    H --> I[Flash error and redirect]
-    G -->|No| J[Prepare FarmRecord entries]
-    J --> K[Create records and optional InputCost]
-    K --> L{Database operation successful?}
-    L -->|Yes| M[Commit transaction]
-    L -->|No| N[Rollback transaction]
-    M --> O[Flash success and redirect]
-    N --> P[Flash failure and redirect]</code></pre>
-            </details>
-
-            <p><strong>Database matching:</strong> The import requires exactly one matching Farmer, a Farm belonging to that Farmer, and a Season matching the supplied name and year. It does not create missing Farmer, Farm, or Season records.</p>
-
-            <p><strong>All-or-nothing behavior:</strong> If any row fails validation, matching, or duplicate checks, the entire import is cancelled before prepared records are inserted. Successful imports create an optional InputCost only when the imported cost is greater than zero.</p>
-
-            <p><strong>Important:</strong> Location and Area (ha) are required CSV headers, but their values are not used by the reviewed website import function when preparing database records.</p>
-        </article>
-
-        <article class="architecture-card">
-            <h2>Standalone CSV Processing Pipeline</h2>
-            <p><strong>Implementation:</strong> Separate Python package in <code>pipeline/</code>.</p>
-            <p><strong>Entry point:</strong> <code>run_pipeline(file_storage, farm_area_resolver)</code></p>
-
-            <div class="architecture-flow" aria-label="Standalone CSV pipeline stages">
-                <div class="flow-node"><strong>1. Acquire</strong><span>Read the uploaded CSV file and extract headers and rows.</span></div>
-                <div class="flow-node"><strong>2. Validate</strong><span>Check headers, required fields, numeric values, and dates.</span></div>
-                <div class="flow-node"><strong>3. Clean</strong><span>Trim text and detect duplicate rows.</span></div>
-                <div class="flow-node"><strong>4. Process</strong><span>Resolve farm area and calculate yield and cost per hectare.</span></div>
-                <div class="flow-node"><strong>5. Store</strong><span>Match database records and save valid harvest records.</span></div>
-                <div class="flow-node"><strong>6. Serve</strong><span>Build a pipeline execution summary.</span></div>
+            <div class="arch-evidence-panel arch-evidence-current">
+                <h3>Engineered PalayTrack / Current Version</h3>
+                <p>Actual screenshots from the current PalayTrack system.</p>
+                <figure class="arch-evidence-figure"><img src="{{ url_for('static', filename='images/evidence/current/current-login.webp') }}" alt="Current PalayTrack login interface" loading="lazy"><figcaption>Login interface — Current version</figcaption></figure>
+                <figure class="arch-evidence-figure"><img src="{{ url_for('static', filename='images/evidence/current/current-dashboard.webp') }}" alt="Current PalayTrack dashboard" loading="lazy"><figcaption>Dashboard — Current version</figcaption></figure>
+                <figure class="arch-evidence-figure"><img src="{{ url_for('static', filename='images/evidence/current/current-analytics.webp') }}" alt="Current PalayTrack analytics with rice variety tracking" loading="lazy"><figcaption>Analytics with Palay variety tracking — Current version</figcaption></figure>
             </div>
-
-            <details>
-                <summary>View Standalone Pipeline Mermaid source</summary>
-                <pre class="mermaid-source"><code class="language-mermaid">flowchart TD
-    A[Uploaded CSV File] --> B[Acquire]
-    B --> C[Validate]
-    C --> D[Clean]
-    D --> E[Process]
-    E --> F[Store]
-    F --> G[Serve Pipeline Summary]
-    G --> H[Return Pipeline Result]
-    B -. Error .-> X[PipelineRunError]
-    C -. Error .-> X
-    D -. Error .-> X
-    E -. Error .-> X
-    F -. Storage Exception .-> X</code></pre>
-            </details>
-
-            <p><strong>Processing formulas:</strong></p>
-            <ul>
-                <li>Yield (kg/ha) = Harvest (kg) / Farm Area (ha)</li>
-                <li>Cost per hectare (PHP) = Input Cost (PHP) / Farm Area (ha)</li>
-            </ul>
-
-            <p>Calculated values are rounded to two decimal places. The pipeline matches existing Farmer, Farm, and Season records; it does not create missing reference records. Storage is cancelled when rejected rows exist or no valid processed rows are available.</p>
-
-            <p><strong>Serve stage:</strong> Builds a summary of stage statuses, record counts, rejected rows, execution durations, and overall status. It does not serve HTTP requests or generate visualizations.</p>
-
-            <p><strong>Integration status:</strong> The standalone package is separate from the website CSV import. No direct invocation of <code>run_pipeline()</code> was found in the reviewed Flask application Python files.</p>
-        </article>
+        </div>
+        <div class="arch-table-scroll" role="region" aria-label="Initial and current implementation comparison" tabindex="0">
+            <table class="arch-table arch-comparison-table"><thead><tr><th>Criterion</th><th>AI Slop / Initial Version</th><th>Engineered PalayTrack</th></tr></thead><tbody>
+                <tr><td><strong>Application structure</strong></td><td>One primary routes module registers login, dashboard, farmers, farms, seasons, records, analytics, and CSV reports.</td><td>Blueprint-based Flask application with dedicated API module, service modules, and a separate six-stage pipeline package.</td></tr>
+                <tr><td><strong>Accounts and access</strong></td><td>User model contains username and password hash; the supplied model has no role, active-status, display-name, or linked-farmer fields.</td><td>Administrator, Staff, and Farm Owner roles; active-account checks; display names; farmer linking; role-based access and scoped Farm Owner queries.</td></tr>
+                <tr><td><strong>Data models</strong></td><td>Six core models: User, Farmer, Farm, Season, FarmRecord, and InputCost.</td><td>Nine models, adding Notification, UserPreference, and SystemSetting.</td></tr>
+                <tr><td><strong>Analytics</strong></td><td>Season summary calculations and a harvest-by-season chart.</td><td>Production, trend, farm, season, and farmer tracking with specific rice-variety breakdowns and charts.</td></tr>
+                <tr><td><strong>Import and export</strong></td><td>CSV report export; no CSV/XLSX upload workflow in the supplied archive.</td><td>CSV and XLSX import; CSV, XLSX, JSON, PDF, and printable HTML exports, with the CSV compatibility route retained.</td></tr>
+                <tr><td><strong>REST API</strong></td><td>No dedicated <code>app/api.py</code> module in the supplied archive.</td><td>Authenticated JSON endpoints for listing, retrieving, creating, and updating accessible harvest records.</td></tr>
+                <tr><td><strong>Data pipeline</strong></td><td>No standalone <code>pipeline/</code> package in the supplied archive.</td><td>Separate Acquire, Validate, Clean, Process, Store, and Serve stages, orchestrated by <code>pipeline/run.py</code>.</td></tr>
+                <tr><td><strong>Security and testing</strong></td><td>Four basic application tests; no role-based permission model or CSRF request validation found in the supplied route implementation.</td><td>Role checks, Farm Owner scoping, CSRF checks, API and pipeline tests, and expanded application test coverage.</td></tr>
+            </tbody></table>
+        </div>
+        <p class="arch-footnote"><strong>Evidence note:</strong> The older implementation details are taken from the supplied earlier source archive. Current implementation details are taken from this project source. The screenshots are actual images supplied by the project owner. No Rice Field screenshot is included in this comparison; Rice Field Management remains a current application feature.</p>
     </section>
 
-    <section class="architecture-grid" aria-label="Runtime flows">
-        <article class="architecture-card">
-            <h2>Login and Authorization Flow</h2>
-            <ol>
-                <li>User opens <code>/login</code>; GET renders the login form.</li>
-                <li>The POST handler reads username and password and loads the matching active User.</li>
-                <li>Werkzeug password hashing verifies the stored password hash.</li>
-                <li>Successful login creates the Flask-Login session and stores session generation.</li>
-                <li>Protected routes check login state; role-required routes compare the current role.</li>
-                <li>Farm Owners receive farm and record queries scoped to their linked farmer.</li>
-                <li>Logout requires POST and CSRF, clears the session, and redirects to login.</li>
-            </ol>
-        </article>
-        <article class="architecture-card">
-            <h2>Harvest Record Creation Flow</h2>
-            <ol>
-                <li>Administrator or Staff submits <code>/records/add</code> as POST with CSRF.</li>
-                <li>The route loads the selected Farm and Season.</li>
-                <li>Planting and harvest dates are parsed; harvest kilograms must be finite and zero or greater.</li>
-                <li>A new FarmRecord is committed to SQLite.</li>
-                <li>The route creates an administrator notification for the saved record.</li>
-                <li>The user is redirected to the paginated, searchable Harvest Records page.</li>
-            </ol>
-        </article>
+    <section class="arch-section" aria-labelledby="arch-app-parts">
+        <div class="arch-section-heading"><span>03</span><div><h2 id="arch-app-parts">Flask web application</h2><p>The existing blueprints and their responsibilities in <code>app/routes.py</code>.</p></div></div>
+        <div class="arch-module-grid">
+            <article class="arch-module"><h3>Authentication and dashboard</h3><p><code>auth</code> handles login and logout. <code>main</code> serves the dashboard and this architecture page.</p></article>
+            <article class="arch-module"><h3>Farm data management</h3><p><code>farmers</code>, <code>farms</code>, and <code>seasons</code> manage farmer profiles, rice fields, and cropping seasons.</p></article>
+            <article class="arch-module"><h3>Harvest records</h3><p><code>records</code> manages harvest records and their associated input-cost entries.</p></article>
+            <article class="arch-module"><h3>Analytics and reports</h3><p><code>analytics</code> builds production insights. <code>reports</code> handles CSV/Excel import and report exports.</p></article>
+            <article class="arch-module"><h3>Notifications and settings</h3><p><code>notifications</code> manages in-app notices. <code>settings</code> handles personal settings, user management, and system settings.</p></article>
+            <article class="arch-module"><h3>REST/JSON API</h3><p><code>app/api.py</code> exposes authenticated <code>GET /api/records</code>, <code>GET /api/records/&lt;id&gt;</code>, <code>POST /api/records</code>, and <code>PUT /api/records/&lt;id&gt;</code> endpoints. Create/update is limited to Administrator and Staff; Farm Owner reads are scoped to the linked farmer.</p></article>
+        </div>
     </section>
 
-    <section class="architecture-card" aria-labelledby="evidence-heading">
-        <h2 id="evidence-heading">AI Slop vs. Engineered — Evidence Comparison</h2>
-        <p><strong>Authenticity status:</strong> No genuine AI-Slop source or screenshots were found. The older backup is retained only as an older functional baseline and is not identified as AI-Slop.</p>
-        <div class="architecture-grid" style="margin-top:0">
-            <article class="evidence-placeholder">
-                <strong>Before evidence</strong>
-                Unavailable. No authentic original screenshots or historical test output were found.
-            </article>
-            <article class="evidence-placeholder">
-                <strong>Engineered evidence</strong>
-                Genuine screenshots of the current running Dashboard and Harvest Records pages were captured at 1366 × 768 and 390 × 844 using isolated fictional demonstration data.
-            </article>
-            <article class="evidence-placeholder">
-                <strong>Evidence files</strong>
-                <a href="{{ url_for('static', filename='evidence/ai-slop-vs-engineered/evidence-notes.md') }}">Evidence notes</a><br>
-                <a href="{{ url_for('static', filename='evidence/ai-slop-vs-engineered/test-comparison.md') }}">Test comparison</a><br>
-                <a href="{{ url_for('static', filename='evidence/ai-slop-vs-engineered/ai_slop_comparison.md') }}">Complete comparison</a>
-            </article>
+    <section class="arch-section" aria-labelledby="arch-security">
+        <div class="arch-section-heading"><span>04</span><div><h2 id="arch-security">Authentication and access control</h2><p>Login and record visibility are enforced by the application code.</p></div></div>
+        <div class="arch-two-column">
+            <article class="arch-detail-card"><h3>Authentication and request protection</h3><ul>
+                <li>Flask-Login manages the authenticated user session.</li>
+                <li>Passwords are verified using Werkzeug password-hash checking.</li>
+                <li>Inactive accounts are not accepted for login.</li>
+                <li>POST, PUT, PATCH, and DELETE requests are checked for a session CSRF token.</li>
+                <li>Session-generation checking invalidates sessions when the application generation changes.</li>
+            </ul></article>
+            <article class="arch-detail-card"><h3>Role-based visibility</h3><ul>
+                <li><strong>Administrator:</strong> administrator-level management and user administration.</li>
+                <li><strong>Staff:</strong> permitted management and reporting operations.</li>
+                <li><strong>Farm Owner:</strong> farm and harvest queries are scoped to the farmer linked to the signed-in account.</li>
+                <li>Role-required page routes use the <code>roles_required</code> decorator; the API checks permissions separately.</li>
+            </ul></article>
         </div>
-        <div class="architecture-table-wrap" style="margin-top:16px">
-            <table class="architecture-table">
-                <thead><tr><th>Criterion</th><th>AI-Slop / original</th><th>Engineered implementation</th></tr></thead>
-                <tbody>
-                    <tr><td>Code Structure</td><td>Not Verified</td><td>Flask package separated into routes, models, templates, static assets, and services.</td></tr>
-                    <tr><td>Readability</td><td>Not Verified</td><td>Named modules and shared Jinja layout; no measured baseline comparison.</td></tr>
-                    <tr><td>Validation</td><td>Not Verified</td><td>CSRF, role, date/value, finite/negative harvest, and CSV checks; verified by current tests.</td></tr>
-                    <tr><td>Error Handling</td><td>Not Verified</td><td>403, 404, and 500 templates plus route guards and flash responses.</td></tr>
-                    <tr><td>Security</td><td>Not Verified</td><td>Flask-Login, password hashes, role decorators, CSRF, secure production-cookie settings.</td></tr>
-                    <tr><td>Accessibility</td><td>Not Verified</td><td>Semantic templates and labels exist; no automated baseline or current accessibility scan is recorded.</td></tr>
-                    <tr><td>Responsiveness</td><td>Not Verified</td><td>Current Dashboard and Harvest Records rendered at 1366 × 768 and 390 × 844.</td></tr>
-                    <tr><td>Performance</td><td>Not Verified</td><td>No benchmark or load test was run.</td></tr>
-                    <tr><td>Tests</td><td>Not Verified</td><td>31 passed, 3 SQLAlchemy Query.get legacy warnings; tests use in-memory SQLite.</td></tr>
-                    <tr><td>Documentation</td><td>Not Verified</td><td>README, architecture documentation, evidence notes, backup records, and this section.</td></tr>
-                </tbody>
-            </table>
+    </section>
+
+    <section class="arch-section" aria-labelledby="arch-database">
+        <div class="arch-section-heading"><span>05</span><div><h2 id="arch-database">Database layer</h2><p>SQLAlchemy models defined in <code>app/models.py</code>.</p></div></div>
+        <div class="arch-table-scroll" role="region" aria-label="Database models" tabindex="0">
+            <table class="arch-table"><thead><tr><th>Model</th><th>Purpose</th><th>Relationship / stored information</th></tr></thead><tbody>
+                <tr><td><strong>User</strong></td><td>Application accounts and access roles</td><td>Username, password hash, display name, role, active status, optional Farmer link</td></tr>
+                <tr><td><strong>Farmer</strong></td><td>Farmer profile</td><td>Name, contact number, address; owns one or more Farm records</td></tr>
+                <tr><td><strong>Farm</strong></td><td>Rice field information</td><td>Name, location, area in hectares, Farmer relationship</td></tr>
+                <tr><td><strong>Season</strong></td><td>Cropping season</td><td>Season name, year, season type</td></tr>
+                <tr><td><strong>FarmRecord</strong></td><td>Harvest production record</td><td>Farm, Season, rice variety, planting/harvest dates, harvested kilograms, notes</td></tr>
+                <tr><td><strong>InputCost</strong></td><td>Production expense</td><td>Cost category, description, amount, linked FarmRecord</td></tr>
+                <tr><td><strong>Notification</strong></td><td>In-app notifications</td><td>Optional user/role/farm targeting, message, read status, creation time</td></tr>
+                <tr><td><strong>UserPreference</strong></td><td>Personal interface preferences</td><td>Theme, compact sidebar, notification preference</td></tr>
+                <tr><td><strong>SystemSetting</strong></td><td>Application-wide settings</td><td>Key/value configuration</td></tr>
+            </tbody></table>
         </div>
-        <h3 style="margin-top:16px">Current evidence screenshots</h3>
-        <div class="architecture-grid" style="margin-top:8px">
-            <figure style="margin:0"><strong>Dashboard, 1366 × 768 CSS viewport</strong><br><img src="{{ url_for('static', filename='evidence/ai-slop-vs-engineered/engineered/dashboard-desktop-1366x768.png') }}" alt="Engineered Dashboard at 1366 by 768 viewport" style="width:100%;height:auto;border:1px solid #e8ebdf;border-radius:8px;margin-top:8px"></figure>
-            <figure style="margin:0"><strong>Dashboard, 390 × 844 CSS viewport</strong><br><img src="{{ url_for('static', filename='evidence/ai-slop-vs-engineered/engineered/dashboard-mobile-390x844.png') }}" alt="Engineered Dashboard at 390 by 844 viewport" style="width:100%;height:auto;border:1px solid #e8ebdf;border-radius:8px;margin-top:8px"></figure>
-            <figure style="margin:0"><strong>Harvest Records, 1366 × 768 CSS viewport</strong><br><img src="{{ url_for('static', filename='evidence/ai-slop-vs-engineered/engineered/harvest-records-desktop-1366x768.png') }}" alt="Engineered Harvest Records at 1366 by 768 viewport" style="width:100%;height:auto;border:1px solid #e8ebdf;border-radius:8px;margin-top:8px"></figure>
-            <figure style="margin:0"><strong>Harvest Records, 390 × 844 CSS viewport</strong><br><img src="{{ url_for('static', filename='evidence/ai-slop-vs-engineered/engineered/harvest-records-mobile-390x844.png') }}" alt="Engineered Harvest Records at 390 by 844 viewport" style="width:100%;height:auto;border:1px solid #e8ebdf;border-radius:8px;margin-top:8px"></figure>
+        <div class="arch-database-note"><strong>Database configuration:</strong> <code>app/config.py</code> selects <code>instance/rice_farm.db</code> when <code>DATABASE_URL</code> is not provided. PostgreSQL URLs are normalized to use the configured psycopg driver.</div>
+    </section>
+
+    <section class="arch-section" aria-labelledby="arch-analytics">
+        <div class="arch-section-heading"><span>06</span><div><h2 id="arch-analytics">Analytics and charting engine</h2><p>Variety-aware calculations are derived from accessible <code>FarmRecord</code> rows.</p></div></div>
+        <div class="arch-service-flow">
+            <article class="arch-service"><h3>Data source</h3><p><code>FarmRecord</code> joined with Farm and Season, plus related InputCost rows.</p></article>
+            <div class="arch-service-arrow" aria-hidden="true">→</div>
+            <article class="arch-service"><h3>Analytics service</h3><p><code>build_analytics()</code> applies role and page filters, then aggregates records.</p></article>
+            <div class="arch-service-arrow" aria-hidden="true">→</div>
+            <article class="arch-service"><h3>Chart service</h3><p>Matplotlib builds the variety production, variety trend, and farm-by-variety charts.</p></article>
+            <div class="arch-service-arrow" aria-hidden="true">→</div>
+            <article class="arch-service"><h3>Analytics page</h3><p>Jinja tables and chart images show summary, season, farm, farmer, and period breakdowns.</p></article>
         </div>
+        <p class="arch-footnote"><strong>Yield interpretation:</strong> the current FarmRecord model stores a farm-level area, not a separate planted area per rice variety. Variety-level yield therefore uses the registered area of the farm(s) represented in that variety grouping.</p>
+    </section>
+
+    <section class="arch-section" aria-labelledby="arch-import-export">
+        <div class="arch-section-heading"><span>07</span><div><h2 id="arch-import-export">Website import and multi-format reporting</h2><p>This is the CSV/Excel workflow used by the Flask web application.</p></div></div>
+        <div class="arch-two-column">
+            <article class="arch-detail-card"><h3>Import path — <code>/reports/import</code></h3><ol>
+                <li>Accepts <code>.csv</code> and <code>.xlsx</code> uploads.</li>
+                <li>CSV supports UTF-8 with BOM and comma or semicolon delimiters.</li>
+                <li>Dates accept <code>YYYY-MM-DD</code>, <code>MM/DD/YYYY</code>, and <code>DD/MM/YYYY</code>.</li>
+                <li>Numbers may include thousands separators.</li>
+                <li>Validates all rows and checks duplicate harvest entries before writing.</li>
+                <li>Creates missing Farmer, Farm, and Season records only after all rows pass validation; new Farms require a positive Area (ha).</li>
+                <li>Saves harvest records and optional input costs in a database transaction.</li>
+            </ol></article>
+            <article class="arch-detail-card"><h3>Export paths</h3><ul>
+                <li><code>/reports/csv</code> remains available for CSV compatibility.</li>
+                <li><code>/reports/export?format=csv</code></li>
+                <li><code>/reports/export?format=xlsx</code> for Excel.</li>
+                <li><code>/reports/export?format=json</code> for JSON data.</li>
+                <li><code>/reports/export?format=pdf</code> for a landscape PDF report.</li>
+                <li><code>/reports/export?format=print</code> for the print-ready HTML page.</li>
+            </ul><p>Report queries use the same record visibility rules as the signed-in user.</p></article>
+        </div>
+    </section>
+
+    <section class="arch-section" aria-labelledby="arch-pipeline">
+        <div class="arch-section-heading"><span>08</span><div><h2 id="arch-pipeline">Actual Processing Pipeline — Standalone CSV Data Pipeline</h2><p>The <code>pipeline/</code> package is separate from the website import route. It is orchestrated by <code>pipeline/run.py</code>.</p></div></div>
+        <div class="arch-pipeline-grid">
+            <article class="arch-pipeline-stage"><span>01</span><h3>Acquire</h3><p><code>pipeline/acquire.py</code><br>Reads a non-empty UTF-8 CSV and captures its headers and rows.</p></article>
+            <article class="arch-pipeline-stage"><span>02</span><h3>Validate</h3><p><code>pipeline/validate.py</code><br>Checks required headers, values, numeric fields, year, and ISO dates.</p></article>
+            <article class="arch-pipeline-stage"><span>03</span><h3>Clean</h3><p><code>pipeline/clean.py</code><br>Trims text and identifies duplicate input rows.</p></article>
+            <article class="arch-pipeline-stage"><span>04</span><h3>Process</h3><p><code>pipeline/process.py</code><br>Resolves farm area and calculates yield and cost per hectare.</p></article>
+            <article class="arch-pipeline-stage"><span>05</span><h3>Store</h3><p><code>pipeline/store.py</code><br>Matches existing Farmer, Farm, and Season records and stores eligible records transactionally.</p></article>
+            <article class="arch-pipeline-stage"><span>06</span><h3>Serve</h3><p><code>pipeline/serve.py</code><br>Builds stage statuses, record counts, durations, and overall summary.</p></article>
+        </div>
+        <p class="arch-footnote"><strong>Important distinction:</strong> the standalone pipeline accepts CSV and expects the related Farmer, Farm, and Season records to exist. Automatic creation of missing related entities is implemented in the separate website CSV/XLSX import route.</p>
+    </section>
+
+    <section class="arch-section" aria-labelledby="arch-runtime">
+        <div class="arch-section-heading"><span>09</span><div><h2 id="arch-runtime">Runtime and project verification</h2><p>Where the application starts and where its automated tests live.</p></div></div>
+        <div class="arch-module-grid arch-runtime-grid">
+            <article class="arch-module"><h3>Application startup</h3><p><code>run.py</code> creates the Flask app through <code>app.create_app()</code>. Local mode binds to <code>127.0.0.1</code> and defaults to port <code>5001</code>.</p></article>
+            <article class="arch-module"><h3>Production process</h3><p><code>Procfile</code> declares Gunicorn as the web process and binds it to the host-provided <code>$PORT</code>.</p></article>
+            <article class="arch-module"><h3>Automated tests</h3><p><code>tests/test_app.py</code>, <code>tests/test_api.py</code>, and <code>tests/test_pipeline.py</code> cover web application, API, and standalone pipeline behavior.</p></article>
+        </div>
+        <div class="arch-final-note">This architecture page documents the current source-code structure. It does not imply that the standalone pipeline is automatically called by the website importer, or that a particular production database or deployment instance is active.</div>
     </section>
 </div>
 {% endblock %}

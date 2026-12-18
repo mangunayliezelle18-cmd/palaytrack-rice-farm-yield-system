@@ -14,11 +14,12 @@
     <div class="col-xl-7">
         <div class="form-card record-import-card">
             <h3>Import Harvest Records</h3>
-            <p>Upload an existing PalayTrack Export CSV. Existing records are not overwritten.</p>
+            <p>Upload a PalayTrack export in CSV or Excel format. Missing Farmer, Farm, and Season entries can be created after every row passes validation. Existing harvest records are not overwritten.</p>
             <form method="post" enctype="multipart/form-data" action="{{ url_for('reports.csv_import') }}">
-                <label class="form-label" for="csv-file">CSV file</label>
-                <input class="form-control" id="csv-file" type="file" name="file" accept=".csv,text/csv" required>
-                <button class="btn btn-green mt-3" type="submit">Import CSV</button>
+                <label class="form-label" for="csv-file">CSV or Excel file</label>
+                <input class="form-control" id="csv-file" type="file" name="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
+                <small class="form-text">Supports comma- or semicolon-delimited UTF-8 CSV and .xlsx files. Dates: YYYY-MM-DD, MM/DD/YYYY, or DD/MM/YYYY.</small>
+                <button class="btn btn-green mt-3" type="submit">Import file</button>
             </form>
         </div>
     </div>
@@ -96,6 +97,17 @@
         </span>
         {% if current_user.role in ["administrator", "staff"] %}
         <a class="btn btn-outline-green" href="{{ url_for('reports.csv_report') }}">Export CSV</a>
+        <form class="d-flex align-items-center gap-2" method="get" action="{{ url_for('reports.export_report') }}">
+            <label class="visually-hidden" for="record-export-format">Export format</label>
+            <select class="form-select form-select-sm" id="record-export-format" name="format" aria-label="Choose export format">
+                <option value="csv">CSV</option>
+                <option value="xlsx">Excel (.xlsx)</option>
+                <option value="json">JSON</option>
+                <option value="print">Printable report</option>
+                <option value="pdf">PDF report</option>
+            </select>
+            <button class="btn btn-outline-green" type="submit">Export</button>
+        </form>
         {% endif %}
     </div>
 </div>

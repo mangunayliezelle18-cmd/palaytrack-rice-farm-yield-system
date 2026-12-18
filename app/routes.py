@@ -1,9 +1,11 @@
 import io
 import csv
 import hmac
+import json
+import re
 import secrets
 from math import isfinite
-from datetime import datetime
+from datetime import date, datetime
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from functools import wraps
 
@@ -13,14 +15,16 @@ from flask import (
 )
 from flask_login import login_user, logout_user, login_required, current_user
 from sqlalchemy import String, and_, cast, func, or_
+from openpyxl import Workbook, load_workbook
+from openpyxl.styles import Font, PatternFill, Alignment
 
 from .extensions import db
 from .models import User, Farmer, Farm, Season, FarmRecord, InputCost, Notification, UserPreference, SystemSetting
 from .services.analytics_service import build_season_summary, build_analytics
 from .services.chart_service import (
-    make_season_chart,
     make_trend_chart,
     make_farm_chart,
+    make_variety_chart,
 )
 
 
@@ -496,7 +500,7 @@ def season_list():
 @seasons.route("/<int:season_id>")
 @login_required
 def season_details(season_id):
-    season = db.get_or_404(Season, season_id)
+    season = Season.query.get_or_404(season_id)
     records_query = FarmRecord.query.filter_by(season_id=season.id)
     if current_user.role == "farm_owner":
         records_query = records_query.join(Farm).filter(
@@ -720,7 +724,7 @@ def record_add():
 @roles_required("administrator", "staff")
 def cost_add(item_id):
     try:
-        db.get_or_404(FarmRecord, item_id)
+        FarmRecord.query.get_or_404(item_id)
         amount = float(request.form["amount"])
 
         if not isfinite(amount) or amount < 0:
@@ -894,18 +898,15 @@ def analytics_page():
         start_date=start_date,
         end_date=end_date
     )
-    chart = make_season_chart([
-        {"season": item["season"], "harvest_kg": item["production"]}
-        for item in analytics["season_summary"]
-    ])
-    trend_chart = make_trend_chart(analytics["trend"])
-    farm_chart = make_farm_chart(analytics["farm_summary"])
+    trend_chart = make_trend_chart(analytics["trend_by_variety"])
+    farm_chart = make_farm_chart(analytics["farm_variety_summary"])
+    variety_chart = make_variety_chart(analytics["variety_summary"])
     return render_template(
         "analytics.html",
         analytics=analytics,
-        chart=chart,
         trend_chart=trend_chart,
         farm_chart=farm_chart,
+        variety_chart=variety_chart,
         farms=visible_farms_query().order_by(Farm.name).all(),
         seasons=Season.query.order_by(Season.year.desc(), Season.name).all(),
         crop_year=crop_year,
@@ -916,202 +917,432 @@ def analytics_page():
     )
 
 
+def _normalise_import_name(value):
+    return " ".join(str(value or "").strip().split()).casefold()
+
+
+def _parse_import_number(value, label, default=None):
+    if value is None or str(value).strip() == "":
+        if default is not None:
+            return default
+        raise ValueError(f"{label} is required.")
+    text = str(value).strip().replace(",", "").replace("₱", "").replace("PHP", "")
+    try:
+        number = float(text)
+    except (TypeError, ValueError):
+        raise ValueError(f"{label} must be a valid number.")
+    if not isfinite(number):
+        raise ValueError(f"{label} must be a finite number.")
+    return number
+
+
+def _parse_import_date(value, label):
+    if value in (None, ""):
+        return None
+    if isinstance(value, datetime):
+        return value.date()
+    if isinstance(value, date):
+        return value
+    text = str(value).strip()
+    for date_format in ("%Y-%m-%d", "%m/%d/%Y", "%d/%m/%Y"):
+        try:
+            return datetime.strptime(text, date_format).date()
+        except ValueError:
+            continue
+    raise ValueError(f"{label} must use YYYY-MM-DD, MM/DD/YYYY, or DD/MM/YYYY.")
+
+
+def _read_import_rows(uploaded_file):
+    filename = (uploaded_file.filename or "").lower()
+    raw = uploaded_file.read()
+    if filename.endswith(".xlsx"):
+        workbook = load_workbook(io.BytesIO(raw), read_only=True, data_only=True)
+        sheet = workbook.active
+        values = sheet.iter_rows(values_only=True)
+        try:
+            headers = next(values)
+        except StopIteration:
+            raise ValueError("The Excel file has no header row.")
+        headers = [str(value).strip().lstrip("\ufeff") if value is not None else "" for value in headers]
+        rows = []
+        for values_row in values:
+            if not values_row or all(value is None or str(value).strip() == "" for value in values_row):
+                continue
+            rows.append({headers[index]: values_row[index] if index < len(values_row) else None for index in range(len(headers)) if headers[index]})
+        workbook.close()
+        return headers, rows
+
+    if not filename.endswith(".csv"):
+        raise ValueError("Please upload a .csv or .xlsx file.")
+    try:
+        text_data = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raise ValueError("CSV must be encoded as UTF-8 (with or without BOM).")
+    sample = text_data[:8192]
+    try:
+        delimiter = csv.Sniffer().sniff(sample, delimiters=",;").delimiter
+    except csv.Error:
+        first_line = sample.splitlines()[0] if sample.splitlines() else ""
+        delimiter = ";" if first_line.count(";") > first_line.count(",") else ","
+    reader = csv.reader(io.StringIO(text_data), delimiter=delimiter)
+    try:
+        raw_headers = next(reader)
+    except StopIteration:
+        raise ValueError("The CSV file has no header row.")
+    headers = [str(header or "").strip().lstrip("\ufeff") for header in raw_headers]
+    if not headers:
+        raise ValueError("The CSV file has no header row.")
+    rows = []
+    numeric_columns = [headers.index(name) for name in ("Area (ha)", "Year", "Harvest (kg)", "Yield (kg/ha)", "Input cost (PHP)") if name in headers]
+    for source_row_number, source_row in enumerate(reader, start=2):
+        if not source_row or all(str(value or "").strip() == "" for value in source_row):
+            continue
+        # Recover common unquoted thousands separators (for example 12,500)
+        # when they cause an otherwise valid comma-delimited row to have extra cells.
+        while len(source_row) > len(headers):
+            merged = False
+            for column_index in numeric_columns:
+                if column_index + 1 >= len(source_row):
+                    continue
+                left = str(source_row[column_index]).strip()
+                right = str(source_row[column_index + 1]).strip()
+                if re.fullmatch(r"\d+", left) and re.fullmatch(r"\d{3}(?:\.\d+)?", right):
+                    source_row[column_index] = left + right
+                    del source_row[column_index + 1]
+                    merged = True
+                    break
+            if not merged:
+                break
+        if len(source_row) > len(headers):
+            raise ValueError(
+                f"Row {source_row_number}: extra columns detected. "
+                "Quote text values that contain the delimiter."
+            )
+        source_row += [""] * (len(headers) - len(source_row))
+        row = {headers[index]: source_row[index] for index in range(len(headers)) if headers[index]}
+        rows.append(row)
+    return headers, rows
+
+
+def _report_rows(records):
+    rows = []
+    for record in records:
+        rows.append({
+            "Farmer": record.farm.farmer.full_name,
+            "Farm": record.farm.name,
+            "Location": record.farm.location or "",
+            "Area (ha)": record.farm.area_hectares or 0,
+            "Season": record.season.name,
+            "Year": record.season.year,
+            "Rice variety": record.rice_variety,
+            "Planting date": record.planting_date.isoformat() if record.planting_date else "",
+            "Harvest date": record.harvest_date.isoformat() if record.harvest_date else "",
+            "Harvest (kg)": record.harvested_kg,
+            "Yield (kg/ha)": round(record.yield_per_hectare, 2),
+            "Input cost (PHP)": round(record.total_cost, 2),
+        })
+    return rows
+
+
+def _export_records(format_name):
+    rows = _report_rows(visible_records_query().order_by(FarmRecord.id.asc()).all())
+    fields = [
+        "Farmer", "Farm", "Location", "Area (ha)", "Season", "Year",
+        "Rice variety", "Planting date", "Harvest date", "Harvest (kg)",
+        "Yield (kg/ha)", "Input cost (PHP)",
+    ]
+    if format_name == "csv":
+        output = io.StringIO(newline="")
+        writer = csv.DictWriter(output, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
+        return Response(output.getvalue(), mimetype="text/csv; charset=utf-8", headers={
+            "Content-Disposition": "attachment; filename=rice_farm_report.csv"
+        })
+    if format_name == "json":
+        return Response(json.dumps(rows, ensure_ascii=False, indent=2), mimetype="application/json", headers={
+            "Content-Disposition": "attachment; filename=rice_farm_report.json"
+        })
+    if format_name == "xlsx":
+        workbook = Workbook()
+        sheet = workbook.active
+        sheet.title = "Rice Production"
+        sheet.append(fields)
+        for row in rows:
+            sheet.append([row[field] for field in fields])
+        header_fill = PatternFill("solid", fgColor="254D35")
+        for cell in sheet[1]:
+            cell.font = Font(bold=True, color="FFFFFF")
+            cell.fill = header_fill
+            cell.alignment = Alignment(horizontal="center")
+        sheet.freeze_panes = "A2"
+        sheet.auto_filter.ref = sheet.dimensions
+        for column_cells in sheet.columns:
+            column_letter = column_cells[0].column_letter
+            width = max((len(str(cell.value or "")) for cell in column_cells), default=10)
+            sheet.column_dimensions[column_letter].width = min(max(width + 2, 12), 34)
+        for row in sheet.iter_rows(min_row=2):
+            for cell in row:
+                if cell.column in (4, 10, 11, 12) and isinstance(cell.value, (int, float)):
+                    cell.number_format = '#,##0.00'
+        output = io.BytesIO()
+        workbook.save(output)
+        output.seek(0)
+        return Response(output.getvalue(), mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", headers={
+            "Content-Disposition": "attachment; filename=rice_farm_report.xlsx"
+        })
+    if format_name == "print":
+        return render_template("print_report.html", rows=rows, generated_at=datetime.now())
+    if format_name == "pdf":
+        from reportlab.lib import colors
+        from reportlab.lib.pagesizes import A4, landscape
+        from reportlab.lib.styles import getSampleStyleSheet
+        from reportlab.lib.units import mm
+        from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+
+        output = io.BytesIO()
+        page_size = landscape(A4)
+        document = SimpleDocTemplate(
+            output, pagesize=page_size, rightMargin=9 * mm, leftMargin=9 * mm,
+            topMargin=10 * mm, bottomMargin=10 * mm,
+            title="PalayTrack Rice Production Report",
+        )
+        styles = getSampleStyleSheet()
+        elements = [
+            Paragraph("PALAYTRACK — Rice Production Report", styles["Title"]),
+            Paragraph(f"Generated {datetime.now().strftime('%B %d, %Y %I:%M %p')}", styles["Normal"]),
+            Spacer(1, 5 * mm),
+        ]
+        pdf_fields = [
+            "Farmer", "Farm", "Location", "Season", "Year", "Rice variety",
+            "Planting date", "Harvest date", "Harvest (kg)", "Yield (kg/ha)", "Input cost (PHP)",
+        ]
+        table_data = [pdf_fields]
+        for row in rows:
+            table_data.append([
+                str(row.get(field, "") if row.get(field, "") is not None else "")
+                for field in pdf_fields
+            ])
+        widths = [70, 70, 58, 58, 30, 62, 58, 58, 52, 55, 62]
+        report_table = Table(table_data, colWidths=widths, repeatRows=1, hAlign="LEFT")
+        report_table.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#254d35")),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, -1), 6.5),
+            ("LEADING", (0, 0), (-1, -1), 8),
+            ("GRID", (0, 0), (-1, -1), 0.35, colors.HexColor("#dce4d8")),
+            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f4f7f1")]),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 3),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 3),
+            ("TOPPADDING", (0, 0), (-1, -1), 4),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+        ]))
+        elements.append(report_table)
+        document.build(elements)
+        output.seek(0)
+        return Response(output.getvalue(), mimetype="application/pdf", headers={
+            "Content-Disposition": "attachment; filename=rice_farm_report.pdf"
+        })
+    raise ValueError("Unsupported export format.")
+
+
 @reports.route("/import", methods=["POST"])
 @roles_required("administrator", "staff")
 def csv_import():
     uploaded_file = request.files.get("file")
-
     if not uploaded_file or not uploaded_file.filename:
-        flash("Please select a CSV file.", "danger")
+        flash("Please select a CSV or Excel file.", "danger")
         return redirect(url_for("records.record_list"))
 
     try:
-        text_data = uploaded_file.read().decode("utf-8-sig")
-        reader = csv.DictReader(io.StringIO(text_data))
-
-        required_headers = {
-            "Farmer", "Farm", "Location", "Area (ha)", "Season", "Year",
-            "Rice variety", "Planting date", "Harvest date", "Harvest (kg)",
-            "Input cost (PHP)"
-        }
-
-        if not reader.fieldnames or not required_headers.issubset(set(reader.fieldnames)):
-            raise ValueError("CSV headers do not match the PalayTrack Export CSV format.")
-
-        rows = list(reader)
+        headers, rows = _read_import_rows(uploaded_file)
+        header_set = set(headers)
+        required_headers = {"Farmer", "Farm", "Season", "Year", "Rice variety", "Harvest (kg)"}
+        missing_headers = sorted(required_headers - header_set)
+        if missing_headers:
+            raise ValueError("Missing required column(s): " + ", ".join(missing_headers))
         if not rows:
-            raise ValueError("The CSV file has no data rows.")
+            raise ValueError("The uploaded file has no data rows.")
 
+        staged_farmers = {}
+        staged_farms = {}
+        staged_seasons = {}
         prepared = []
         errors = []
         seen = set()
 
         for row_number, row in enumerate(rows, start=2):
             try:
-                farmer_name = (row.get("Farmer") or "").strip()
-                farm_name = (row.get("Farm") or "").strip()
-                season_name = (row.get("Season") or "").strip()
-                variety = (row.get("Rice variety") or "").strip()
-
+                farmer_name = " ".join(str(row.get("Farmer") or "").strip().split())
+                farm_name = " ".join(str(row.get("Farm") or "").strip().split())
+                season_name = " ".join(str(row.get("Season") or "").strip().split())
+                variety = " ".join(str(row.get("Rice variety") or "").strip().split())
                 if not all([farmer_name, farm_name, season_name, variety]):
-                    raise ValueError("Farmer, Farm, Season and Rice variety are required.")
+                    raise ValueError("Farmer, Farm, Season, and Rice variety are required.")
+                if len(farmer_name) > 150 or len(farm_name) > 120 or len(season_name) > 100 or len(variety) > 100:
+                    raise ValueError("Farmer, Farm, Season, or Rice variety exceeds the allowed field length.")
 
-                year = int(row["Year"])
-                harvest_kg = float(row["Harvest (kg)"])
-                total_cost = float(row.get("Input cost (PHP)") or 0)
-
-                if (
-                    not isfinite(harvest_kg)
-                    or not isfinite(total_cost)
-                    or harvest_kg < 0
-                    or total_cost < 0
-                ):
+                year_value = _parse_import_number(row.get("Year"), "Year")
+                if not year_value.is_integer() or not 2000 <= int(year_value) <= 2100:
+                    raise ValueError("Year must be a whole year between 2000 and 2100.")
+                year = int(year_value)
+                harvest_kg = _parse_import_number(row.get("Harvest (kg)"), "Harvest (kg)")
+                total_cost = _parse_import_number(row.get("Input cost (PHP)"), "Input cost (PHP)", default=0)
+                if harvest_kg < 0 or total_cost < 0:
                     raise ValueError("Harvest and input cost cannot be negative.")
+                area_value = _parse_import_number(row.get("Area (ha)"), "Area (ha)", default=None) if row.get("Area (ha)") not in (None, "") else None
+                if area_value is not None and area_value < 0:
+                    raise ValueError("Area (ha) cannot be negative.")
+                planting_date = _parse_import_date(row.get("Planting date"), "Planting date")
+                harvest_date = _parse_import_date(row.get("Harvest date"), "Harvest date")
+                if planting_date and harvest_date and planting_date > harvest_date:
+                    raise ValueError("Planting date cannot be later than harvest date.")
 
-                planting_date = (
-                    datetime.strptime(row["Planting date"].strip(), "%Y-%m-%d").date()
-                    if (row.get("Planting date") or "").strip() else None
-                )
-                harvest_date = (
-                    datetime.strptime(row["Harvest date"].strip(), "%Y-%m-%d").date()
-                    if (row.get("Harvest date") or "").strip() else None
-                )
+                farmer_key = _normalise_import_name(farmer_name)
+                farmer = staged_farmers.get(farmer_key)
+                if farmer is None:
+                    farmer_matches = Farmer.query.filter(func.lower(func.trim(Farmer.full_name)) == farmer_key).all()
+                    if len(farmer_matches) > 1:
+                        raise ValueError("Farmer name matches multiple existing farmers; please use a unique farmer name.")
+                    farmer = farmer_matches[0] if farmer_matches else Farmer(full_name=farmer_name)
+                    if not farmer_matches:
+                        staged_farmers[farmer_key] = farmer
 
-                farmers_found = Farmer.query.filter(
-                    func.lower(Farmer.full_name) == farmer_name.lower()
-                ).all()
+                farm_key = (farmer_key, _normalise_import_name(farm_name))
+                farm = staged_farms.get(farm_key)
+                if farm is None:
+                    farm_matches = []
+                    if farmer.id is not None:
+                        farm_matches = Farm.query.filter(
+                            Farm.farmer_id == farmer.id,
+                            func.lower(func.trim(Farm.name)) == _normalise_import_name(farm_name)
+                        ).all()
+                    if len(farm_matches) > 1:
+                        raise ValueError("Farm name matches multiple farms for this farmer; please make the farm name unique.")
+                    if farm_matches:
+                        farm = farm_matches[0]
+                    else:
+                        if area_value is None or area_value <= 0:
+                            raise ValueError("Area (ha) greater than zero is required when creating a new farm.")
+                        farm_values = {
+                            "name": farm_name,
+                            "location": str(row.get("Location") or "").strip() or None,
+                            "area_hectares": area_value,
+                        }
+                        # Keep new objects transient during validation. Setting a
+                        # relationship on a persistent Farmer can cascade-add a
+                        # Farm and trigger an autoflush before every row is checked.
+                        if farmer.id is not None:
+                            farm = Farm(farmer_id=farmer.id, **farm_values)
+                        else:
+                            farm = Farm(farmer=farmer, **farm_values)
+                        staged_farms[farm_key] = farm
 
-                if len(farmers_found) != 1:
-                    raise ValueError("Farmer name is missing or ambiguous.")
-
-                farm_matches = Farm.query.filter(
-                    Farm.farmer_id == farmers_found[0].id,
-                    func.lower(Farm.name) == farm_name.lower()
-                ).all()
-
-                if len(farm_matches) != 1:
-                    raise ValueError("Farm is missing or ambiguous for this farmer.")
-
-                season_matches = Season.query.filter(
-                    func.lower(Season.name) == season_name.lower(),
-                    Season.year == year
-                ).all()
-
-                if len(season_matches) != 1:
-                    raise ValueError("Season and year are missing or ambiguous.")
-
-                farm = farm_matches[0]
-                season = season_matches[0]
+                season_key = (_normalise_import_name(season_name), year)
+                season = staged_seasons.get(season_key)
+                if season is None:
+                    season_matches = Season.query.filter(
+                        func.lower(func.trim(Season.name)) == season_key[0],
+                        Season.year == year
+                    ).all()
+                    if len(season_matches) > 1:
+                        raise ValueError("Season name and year match multiple existing seasons.")
+                    if season_matches:
+                        season = season_matches[0]
+                    else:
+                        inferred_type = "Dry Season" if "dry" in season_name.casefold() else "Wet Season"
+                        season = Season(name=season_name, year=year, season_type=inferred_type)
+                        staged_seasons[season_key] = season
 
                 duplicate_key = (
-                    farm.id, season.id, variety.lower(),
-                    planting_date, harvest_date, harvest_kg
+                    farmer_key, _normalise_import_name(farm_name), season_key,
+                    variety.casefold(), planting_date, harvest_date, round(harvest_kg, 6)
                 )
-
-                existing = FarmRecord.query.filter_by(
-                    farm_id=farm.id,
-                    season_id=season.id,
-                    rice_variety=variety,
-                    planting_date=planting_date,
-                    harvest_date=harvest_date,
-                    harvested_kg=harvest_kg
-                ).first()
-
-                if existing or duplicate_key in seen:
-                    raise ValueError("Duplicate harvest record.")
-
+                if duplicate_key in seen:
+                    raise ValueError("Duplicate harvest row in this uploaded file.")
+                if farm.id is not None and season.id is not None:
+                    existing = FarmRecord.query.filter(
+                        FarmRecord.farm_id == farm.id,
+                        FarmRecord.season_id == season.id,
+                        func.lower(func.trim(FarmRecord.rice_variety)) == variety.casefold(),
+                        FarmRecord.planting_date == planting_date,
+                        FarmRecord.harvest_date == harvest_date,
+                        FarmRecord.harvested_kg == harvest_kg,
+                    ).first()
+                    if existing:
+                        raise ValueError("This harvest record already exists in PalayTrack.")
                 seen.add(duplicate_key)
-                prepared.append((
-                    farm.id, season.id, variety,
-                    planting_date, harvest_date, harvest_kg, total_cost
-                ))
+                prepared.append((farm, season, variety, planting_date, harvest_date, harvest_kg, total_cost))
 
             except (ValueError, KeyError, TypeError) as exc:
                 errors.append(f"Row {row_number}: {exc}")
 
         if errors:
-            preview = " | ".join(errors[:5])
-            extra = f" | and {len(errors) - 5} more error(s)" if len(errors) > 5 else ""
-            flash(
-                f"Import cancelled. No records were added. {preview}{extra}",
-                "danger"
-            )
+            preview = " | ".join(errors[:20])
+            extra = f" | and {len(errors) - 20} more error(s)" if len(errors) > 20 else ""
+            flash(f"Import cancelled. No records were added. {preview}{extra}", "danger")
+            db.session.rollback()
             return redirect(url_for("records.record_list"))
 
-        for farm_id, season_id, variety, planting_date, harvest_date, harvest_kg, total_cost in prepared:
+        # Create missing related entities only after every row has passed validation.
+        for farmer in staged_farmers.values():
+            db.session.add(farmer)
+        db.session.flush()
+        for farm in staged_farms.values():
+            db.session.add(farm)
+        for season in staged_seasons.values():
+            db.session.add(season)
+        db.session.flush()
+
+        for farm, season, variety, planting_date, harvest_date, harvest_kg, total_cost in prepared:
             item = FarmRecord(
-                farm_id=farm_id,
-                season_id=season_id,
-                rice_variety=variety,
-                planting_date=planting_date,
-                harvest_date=harvest_date,
-                harvested_kg=harvest_kg
+                farm_id=farm.id, season_id=season.id, rice_variety=variety,
+                planting_date=planting_date, harvest_date=harvest_date,
+                harvested_kg=harvest_kg,
             )
             db.session.add(item)
             db.session.flush()
-
             if total_cost > 0:
                 db.session.add(InputCost(
-                    record_id=item.id,
-                    category="Imported total",
-                    description="Total imported from CSV export",
-                    amount=total_cost
+                    record_id=item.id, category="Imported total",
+                    description="Total imported from CSV/Excel report", amount=total_cost,
                 ))
-
         db.session.commit()
         flash(
-            f"Successfully imported {len(prepared)} harvest record(s).",
-            "success"
+            f"Successfully imported {len(prepared)} harvest record(s). "
+            f"Created {len(staged_farmers)} farmer(s), {len(staged_farms)} farm(s), "
+            f"and {len(staged_seasons)} season(s) where missing.",
+            "success",
         )
-
-    except (UnicodeDecodeError, csv.Error, ValueError) as exc:
+    except Exception as exc:
         db.session.rollback()
-        flash(f"Import failed: {exc}", "danger")
-    except Exception:
-        db.session.rollback()
-        flash(
-            "Import failed. No records were saved. Check the CSV and try again.",
-            "danger"
-        )
-
+        if isinstance(exc, ValueError):
+            flash(f"Import failed: {exc}", "danger")
+        else:
+            current_app.logger.exception("PalayTrack import failed")
+            flash("Import failed. No records were saved. Check the file format and try again.", "danger")
     return redirect(url_for("records.record_list"))
 
 
 @reports.route("/csv")
 @roles_required("administrator", "staff")
 def csv_report():
-    output = io.StringIO()
-    writer = csv.writer(output)
+    # Backward-compatible endpoint retained for existing bookmarks and links.
+    return _export_records("csv")
 
-    writer.writerow([
-        "Farmer", "Farm", "Location", "Area (ha)", "Season", "Year",
-        "Rice variety", "Planting date", "Harvest date", "Harvest (kg)",
-        "Yield (kg/ha)", "Input cost (PHP)"
-    ])
 
-    for r in visible_records_query().all():
-        writer.writerow([
-            r.farm.farmer.full_name,
-            r.farm.name,
-            r.farm.location,
-            r.farm.area_hectares,
-            r.season.name,
-            r.season.year,
-            r.rice_variety,
-            r.planting_date,
-            r.harvest_date,
-            r.harvested_kg,
-            round(r.yield_per_hectare, 2),
-            round(r.total_cost, 2)
-        ])
-
-    return Response(
-        output.getvalue(),
-        mimetype="text/csv",
-        headers={
-            "Content-Disposition": "attachment; filename=rice_farm_report.csv"
-        }
-    )
+@reports.route("/export")
+@roles_required("administrator", "staff")
+def export_report():
+    requested_format = (request.args.get("format") or "csv").strip().lower()
+    aliases = {"excel": "xlsx", "xls": "xlsx", "printable": "print", "html": "print"}
+    requested_format = aliases.get(requested_format, requested_format)
+    if requested_format not in {"csv", "xlsx", "json", "pdf", "print"}:
+        flash("Choose CSV, Excel, JSON, or Printable/PDF Report.", "danger")
+        return redirect(url_for("records.record_list"))
+    return _export_records(requested_format)
 
 
 @notifications.route("/")

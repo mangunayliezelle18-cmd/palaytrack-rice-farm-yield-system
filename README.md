@@ -31,17 +31,19 @@ Rice-farm information can become difficult to organize when farmer profiles, far
 
 ## 2. Features
 
-- Login, logout, password hashing, CSRF-protected browser forms, and role-based access.
+- Login, logout, password hashing, CSRF-protected browser forms, active-account checks, and role-based access for Administrator, Staff, and Farm Owner.
 - Dashboard summaries and role-scoped views.
-- Farmer, farm, and cropping-season management.
-- Harvest-record listing, filtering, pagination, create/update/delete workflows, and CSV import/export.
-- Input-cost recording and cost summaries.
-- Analytics and chart generation.
+- Farmer, rice field/farm, and cropping-season management.
+- Harvest-record listing, filtering, pagination, create/update/delete workflows, and input-cost recording.
+- CSV and XLSX harvest import, including UTF-8 BOM and comma/semicolon CSV delimiters, supported date formats, number separators, validation, duplicate checks, and creation of missing Farmer/Farm/Season records after all rows pass validation. Creating a new Farm requires a positive `Area (ha)` value.
+- Multi-format report export: CSV, Excel (`.xlsx`), JSON, PDF, and print-ready HTML. The backward-compatible `/reports/csv` route remains available; the format selector uses `/reports/export?format=csv|xlsx|json|pdf|print`.
+- Rice-variety analytics, including production and trend charts and variety breakdowns for farmer, farm, and season views.
 - Notifications and personal/system settings.
-- System architecture page at `/architecture`.
-- JSON API endpoints under `/api/records`.
+- System architecture page at `/architecture`, plus the standalone document at `docs/architecture.html`.
+- Authenticated JSON API endpoints under `/api/records`.
+- A separate six-stage CSV processing package: Acquire, Validate, Clean, Process, Store, and Serve.
 
-Screenshots included in `docs/evidence/` are interface documentation. They should not be interpreted as proof of a live deployment or of historical application versions.
+Actual screenshots used in the Architecture comparison are stored in `app/static/images/evidence/`. The `old/` folder contains the earlier project's Login, Dashboard, and Analytics screenshots; `current/` contains the current PalayTrack Login, Dashboard, and Analytics screenshots. No Current Rice Fields screenshot is included. The older project is designated by the project owner as the AI Slop / Initial Version for presentation; the earlier archive itself does not independently prove AI authorship.
 
 ## 3. Technology stack
 
@@ -64,21 +66,32 @@ The dependency declarations are in [`requirements.txt`](requirements.txt). Insta
 
 ## 4. System architecture
 
-The application uses a Flask application factory, route blueprints, SQLAlchemy models, service modules, Jinja templates, and static frontend assets.
+The application uses a Flask application factory, route blueprints, SQLAlchemy models, service modules, Jinja templates, and static frontend assets. The main web request flow is:
 
 ```mermaid
-flowchart TD
-    U[Browser / User] --> T[Jinja templates and frontend assets]
-    T --> R[Flask routes and API blueprint]
-    R --> A[Authentication, role checks, CSRF and validation]
-    A --> S[Application services]
+flowchart LR
+    U[Users: Administrator / Staff / Farm Owner] --> W[Web interface: Jinja templates, forms, filters]
+    W --> F[Flask app: authentication, CSRF, role checks, routes and REST API]
+    F --> S[Application services: farm workflows, analytics, charts, import/export]
     S --> O[SQLAlchemy ORM]
-    O --> D[(SQLite locally / PostgreSQL when DATABASE_URL is configured)]
-    S --> V[HTML, CSV or JSON response]
-    V --> U
+    O --> D[(SQLite locally / PostgreSQL through DATABASE_URL)]
 ```
 
-See [`app/templates/architecture.html`](app/templates/architecture.html) for the in-application architecture view and [`docs/architecture.html`](docs/architecture.html) for the standalone architecture document.
+The standalone CSV pipeline is a separate path. The website's `/reports/import` route does not invoke `pipeline/run.py`.
+
+### Visual comparison evidence
+
+The earlier version is labeled **AI Slop / Initial Version** for the project presentation, and the current version is labeled **Engineered PalayTrack**. The older archive does not contain prompt history or independent authorship records; the comparison therefore focuses on verifiable source-code and interface differences.
+
+| Screen | AI Slop / Initial Version | Engineered PalayTrack / Current Version |
+|---|---|---|
+| Login | ![Earlier login](app/static/images/evidence/old/old-login.webp) | ![Current login](app/static/images/evidence/current/current-login.webp) |
+| Dashboard | ![Earlier dashboard](app/static/images/evidence/old/old-dashboard.webp) | ![Current dashboard](app/static/images/evidence/current/current-dashboard.webp) |
+| Analytics | ![Earlier analytics](app/static/images/evidence/old/old-analytics.webp) | ![Current analytics](app/static/images/evidence/current/current-analytics.webp) |
+
+No Current Rice Fields screenshot is included in this comparison, as requested. Rice Field Management remains a documented PalayTrack feature. See [`app/static/images/evidence/README.md`](app/static/images/evidence/README.md) for screenshot organization and notes.
+
+See [`app/templates/architecture.html`](app/templates/architecture.html) for the in-app architecture page and [`docs/architecture.html`](docs/architecture.html) for a standalone version.
 
 ## 5. Data processing pipeline
 
@@ -93,7 +106,7 @@ The repository contains a modular CSV-processing pipeline in `pipeline/`. The st
 | Store | `pipeline/store.py` | Validate related objects and persist prepared records transactionally. |
 | Serve | `pipeline/serve.py` | Build a stage summary with status and record counts. |
 
-The runner records per-stage results, including record counts and errors. This is a separately runnable CSV-processing pipeline; the current application routes do not directly invoke pipeline/run.py. A separate deployed Pipeline monitoring page is not documented as available in this project copy.
+The runner records per-stage results, including record counts and errors. The pipeline modules are present in the repository; a separate deployed Pipeline monitoring page is not documented as available in this project copy.
 
 ```mermaid
 flowchart LR
@@ -178,8 +191,8 @@ This project copy does not contain a configured third-party HTTP API integration
 ```powershell
 git clone https://github.com/mangunayliezelle18-cmd/palaytrack-rice-farm-yield-system.git
 cd palaytrack-rice-farm-yield-system
-py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
+py -3.11 -m venv venv311
+.\venv311\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
@@ -204,7 +217,7 @@ Copy the generated value into `SECRET_KEY`. Then start the application:
 python run.py
 ```
 
-Open `http://127.0.0.1:5001` in a browser. The application creates its configured database tables when the app is initialized. Create an initial administrator through the interactive CLI:
+Open `http://127.0.0.1:5001` in a browser. The application creates its configured database tables when the app is initialized. For a brand-new empty database only, create an initial administrator through the interactive CLI. If you restored an existing database with user accounts, skip this command:
 
 ```powershell
 python -m flask --app run:app create-admin
@@ -238,6 +251,8 @@ The SQLAlchemy models define these main entities:
 - `SystemSetting`
 
 The main relationships include farmer-to-farms, farm-to-harvest-records, season-to-harvest-records, and harvest-record-to-input-costs. A user can be linked to a farmer profile and has user-preference data.
+
+For an existing local installation, preserve its SQLite database before switching project folders. If you need to carry existing local accounts and records into a new extracted copy, copy a verified backup to `instance/rice_farm.db` **before the first app startup**. Do not create a new administrator or run demo seeding against a database that already contains real records. SQLite files, `.env`, and virtual environments are intentionally excluded from this source package and ignored by Git. Do not commit a local production database to the repository.
 
 The repository includes `seed_demo.py` for demonstration data. Review that script before running it; it is not a production migration and must not be used on a live database containing real records. This README does not claim that every role or main table already has 20 or more seeded records. Check the target database before presenting sample-data counts.
 

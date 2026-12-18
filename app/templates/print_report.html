@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PalayTrack Rice Production Report</title>
+  <style>
+    body{font-family:Arial,sans-serif;color:#26352b;margin:28px}
+    header{text-align:center;border-bottom:2px solid #254d35;padding-bottom:14px;margin-bottom:20px}
+    h1{margin:0;color:#254d35;font-size:25px}p{margin:6px 0;color:#5a665e}
+    .actions{display:flex;justify-content:flex-end;gap:8px;margin:16px 0}
+    button{padding:9px 14px;border:0;border-radius:6px;background:#254d35;color:white;cursor:pointer}
+    table{width:100%;border-collapse:collapse;font-size:12px}
+    th,td{border:1px solid #dce3da;padding:7px;text-align:left;vertical-align:top}
+    th{background:#254d35;color:#fff}tbody tr:nth-child(even){background:#f5f7f1}
+    td.num{text-align:right;white-space:nowrap}.empty{text-align:center;padding:24px}
+    @media print{body{margin:10mm}.actions{display:none}thead{display:table-header-group}tr{break-inside:avoid}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>PALAYTRACK</h1>
+    <h2>Rice Production Report</h2>
+    <p>Generated {{ generated_at.strftime('%B %d, %Y at %I:%M %p') }}</p>
+  </header>
+  <div class="actions"><button type="button" onclick="window.print()">Print / Save as PDF</button></div>
+  <table>
+    <thead><tr><th>Farmer</th><th>Farm</th><th>Season</th><th>Rice variety</th><th>Planting</th><th>Harvest</th><th>Harvest (kg)</th><th>Yield (kg/ha)</th><th>Input cost (PHP)</th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr><td>{{ row['Farmer'] }}</td><td>{{ row['Farm'] }}</td><td>{{ row['Season'] }} {{ row['Year'] }}</td><td>{{ row['Rice variety'] }}</td><td>{{ row['Planting date'] or '—' }}</td><td>{{ row['Harvest date'] or '—' }}</td><td class="num">{{ '{:,.2f}'.format(row['Harvest (kg)']) }}</td><td class="num">{{ '{:,.2f}'.format(row['Yield (kg/ha)']) }}</td><td class="num">{{ '{:,.2f}'.format(row['Input cost (PHP)']) }}</td></tr>
+    {% else %}<tr><td class="empty" colspan="9">No harvest records available for this report.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <script>window.addEventListener('load',()=>{setTimeout(()=>window.print(),250)});</script>
+</body>
+</html>
